@@ -1,10 +1,11 @@
 # CI on every pull request and push; deploy to https://ndi.bradelet.fr after
-# CI passes on main. The job logs in as github_workflow, whose key can only run
-# `sudo -u bradeletb /usr/local/bin/deploy-musee` (forced command), whatever
-# command is sent: pull main, rebuild the image, roll back if unhealthy.
+# CI passes on main. The job logs in as github_workflow (the server's deploy
+# account) and runs `sudo -n -u bradeletb /usr/local/bin/deploy-musee`, the
+# only sudo rule that account has: pull main, rebuild the image, roll back if
+# the new container is unhealthy.
 #
 # Repository secrets (Settings → Secrets and variables → Actions → Secrets):
-#   DEPLOY_SSH_KEY      private key allowed to deploy
+#   DEPLOY_SSH_KEY      private key of github_workflow
 #   DEPLOY_TARGET       github_workflow@<VPS address>
 #   DEPLOY_KNOWN_HOSTS  the VPS host key line (ssh-keyscan output)
 name: CI
@@ -62,7 +63,7 @@ jobs:
           install -d -m 700 ~/.ssh
           printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o BatchMode=yes "$TARGET" deploy
+          ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o BatchMode=yes "$TARGET" sudo -n -u bradeletb /usr/local/bin/deploy-musee
       - name: Smoke test
         run: |
           curl -sf --max-time 10 https://ndi.bradelet.fr/api/health
