@@ -15,13 +15,23 @@ class Mascot {
     timeout = 3000;
 
 
+
+    messageGet() {
+        return this.message;
+    }
+
+    messageSet(message) {
+        this.message = message;
+        document.getElementById("mascot-message").textContent = message;
+    }
+
     messageClose() {
         this.timeout = 0;
-        this.message = "";
+        this.messageSet("");
     }
 
     messageOpen(message, timeout = 3000) {
-        this.message = message;
+        this.messageSet(message);
         this.timeout = timeout;
     }
 
@@ -32,6 +42,9 @@ class Mascot {
     reduceMascot() {
         this.reduit = !this.reduit;
     }
+
+    
+    
 
 
 
