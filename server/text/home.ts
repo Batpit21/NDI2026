@@ -28,7 +28,7 @@ export function renderHome(ctx: Ctx, phase = 0): string {
 }
 
 const TICK_MS = 250; // door light refresh
-const PHASE_STEP = 0.06; // how far the light rings move per tick
+const PHASE_STEP = 0.04; // how far the noise drifts per tick
 const MAX_MS = 10 * 60 * 1000; // stop eventually, so idle connections do not pile up
 
 /**

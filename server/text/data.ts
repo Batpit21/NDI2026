@@ -65,19 +65,20 @@ export interface ScoreEntry {
 	foundArchive: boolean;
 }
 
-const MUSEUM_PATH = path.resolve(
-	path.dirname(fileURLToPath(import.meta.url)),
-	'../../data/museum.json'
-);
+// SPEC 5.1 says data/museum.json; P6 keeps it in server/data/. First one found wins.
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const CANDIDATES = [path.resolve(HERE, '../data/museum.json'), path.resolve(HERE, '../../data/museum.json')];
+const museumPath = () => CANDIDATES.find((p) => fs.existsSync(p)) ?? CANDIDATES[0];
 
 let cache: { mtimeMs: number; data: Museum } | null = null;
 
 /** The whole museum, re-read when the file changes on disk. */
 export function loadMuseum(): Museum {
 	try {
-		const { mtimeMs } = fs.statSync(MUSEUM_PATH);
+		const file = museumPath();
+		const { mtimeMs } = fs.statSync(file);
 		if (!cache || cache.mtimeMs !== mtimeMs) {
-			cache = { mtimeMs, data: JSON.parse(fs.readFileSync(MUSEUM_PATH, 'utf8')) as Museum };
+			cache = { mtimeMs, data: JSON.parse(fs.readFileSync(file, 'utf8')) as Museum };
 		}
 		return cache.data;
 	} catch (err) {

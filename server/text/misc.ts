@@ -157,7 +157,10 @@ export function renderGuestbookResult(
 	const { c } = ctx;
 	const body = [''];
 	if (result.ok)
-		body.push('  ' + c.brightGreen('✔ Merci ! Ton message est dans le livre d’or de « ' + truncate(clean(room.title), 30) + ' ».'));
+		body.push(
+			'  ' + c.brightGreen('✔ Merci ! Ton message est dans le livre d’or de :'),
+			'    ' + c.bold(truncate(clean(room.title), WIDTH - 6))
+		);
 	else body.push('  ' + c.brightRed('✘ ' + (result.error ?? 'Message refusé.')));
 	body.push(...title(ctx, `Livre d'or · salle ${room.id}`));
 	const gb = result.guestbook.slice(-5);
