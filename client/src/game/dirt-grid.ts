@@ -2,6 +2,7 @@ import * as ex from 'excalibur';
 import { Level } from './level';
 import { Resources } from './resources';
 import { Sprite } from 'excalibur';
+import { RawLevel } from './rawlevel';
 
 export class DirtGrid {
     public foreground!: ex.TileMap;
@@ -14,7 +15,7 @@ export class DirtGrid {
         const playerSprite = Resources.DirtForegroundImage.toSprite();
         const keySprite = Resources.DirtForegroundImage.toSprite();
         //Le dico de graff
-        const dico: { [username: string]: string } = {};
+        const dico: { [username: string]: string } = RawLevel.getRawLevel(0, 1);
         //Les variables de symbole
         const symboleMur = "#";
         const symboleEvent = /[a-z]/;
@@ -24,8 +25,8 @@ export class DirtGrid {
         this.foreground = new ex.TileMap({
             name: 'foreground',
             pos: ex.vec(0, 0),
-            rows: 10,
-            columns: 10,
+            rows: 28,
+            columns: 28,
             tileWidth: 64,
             tileHeight: 64
         });
