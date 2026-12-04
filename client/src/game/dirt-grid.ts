@@ -18,7 +18,9 @@ export class DirtGrid {
         const playerSprite = Resources.DirtForegroundImage.toSprite();
         const keySprite = Resources.DirtForegroundImage.toSprite();
         //Le dico de graff
-        const dico: { [username: string]: string } = RawLevel.getRawLevel(0, 1);
+        DirtGrid.level = 0;
+        DirtGrid.room = 1;
+        const dico: { [username: string]: string } = RawLevel.getRawLevel(DirtGrid.level, DirtGrid.room);
         //Les variables de symbole
         const symboleMur = "#";
         const symboleEvent = /[a-z]/;

@@ -10,7 +10,7 @@
     { "id": 0, "label": "2026", "hidden": false, "palette": "floor0", "music": "floor0", "rooms": ["0:1", "0:2", "0:3"] },
     { "id": -1, "label": "ARCHIVE", "hidden": true, "palette": "retro16", "music": "chiptune", "rooms": ["-1:1", "-1:2"] }
   ],
-  "rooms": {
+  "rooms": {  
     "0:1": {
       "floor": 0,
       "number": 1,
