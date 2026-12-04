@@ -14,7 +14,8 @@ export class DirtGrid {
         //Import des sprites
         const backgroundDirt = Resources.DirtBackgroundImage.toSprite();
         const wallSprite = Resources.DirtForegroundImage.toSprite();
-        const eventSprite = Resources.DirtForegroundImage.toSprite();
+        const eventSprite = Resources.EventImage.toSprite();
+
         const playerSprite = Resources.DirtForegroundImage.toSprite();
         const cleSprite = Resources.DirtForegroundImage.toSprite();
         const stairSprite = Resources.DirtForegroundImage.toSprite();
@@ -43,24 +44,23 @@ export class DirtGrid {
         // si c'est dedans, on fout la texture
         for (let tile of this.foreground.tiles) {
             let key = tile.x + "," + tile.y;
-            let sprite:Sprite = playerSprite;
             if(key in dico){
                 tile.data.set("symbol", dico[key]);
                 tile.data.set("isEvent", false);
                 if(symboleEvent.test(dico[key])) {
-                    sprite = eventSprite;
+                    tile.addGraphic(eventSprite);
                     tile.data.set("isEvent", true);
                 }
                 else if(symboleCle.test(dico[key])){
-                    sprite = cleSprite;
+                    tile.addGraphic(cleSprite);
                 }
                 else if(dico[key] === symboleMur){
-                    sprite = wallSprite;
+                    tile.addGraphic(wallSprite);
                 }
                 else if(symboleEtage.test(dico[key])){
-                    sprite = stairSprite;
+                    tile.addGraphic(stairSprite);
                 }
-                tile.addGraphic(sprite);
+                else tile.addGraphic(playerSprite);
             }
         }
 

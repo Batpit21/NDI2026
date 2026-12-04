@@ -1,6 +1,7 @@
 import * as ex from 'excalibur';
 
 import beetle from "./images/beetle.png";
+import event from "./images/coin.png";
 import dirtFrontImageSrc from "./images/dirt_front.png";
 import dirtBackImageSrc from "./images/dirt_back.png";
 
@@ -13,6 +14,7 @@ export const Resources = {
     BeetleImage: new ex.ImageSource(beetle),
     DirtForegroundImage: new ex.ImageSource(dirtFrontImageSrc),
     DirtBackgroundImage: new ex.ImageSource(dirtBackImageSrc),
+    EventImage: new ex.ImageSource(event),
     // Sounds
     DigSound: new ex.Sound(groundDigWavSource, groundDigMp3Source),
     ClankSound: new ex.Sound(clankMp3Source, clankWavSource),
