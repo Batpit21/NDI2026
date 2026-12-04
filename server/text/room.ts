@@ -2,7 +2,6 @@ import { clean, truncate, wrap, indent, width, WIDTH } from './ansi.ts';
 import { screen, title, curlFor, curlWithFields, type Command, type Ctx } from './layout.ts';
 import { renderGrid, legend } from './grid.ts';
 import { getFloor, roomPath, type GuestbookEntry, type RoomWithId } from './data.ts';
-import { isExhibit } from './legend.ts';
 import { replay, spawnOf, nextVia, shortestPath, type Exit, type Pos, type Run } from './maze.ts';
 import { keyFor, ENTRY_ROOM } from './pass.ts';
 
@@ -55,10 +54,9 @@ export function renderRoom(ctx: Ctx, room: RoomWithId, state: RoomState = {}): s
 		? replay(room, moves, { from: state.from, via, sequences: museum.sequences })
 		: { start, pos: start, trail: [], exit: null, exhibitKey: null, bumps: 0, used: 0, ignored: 0 };
 
-	// Everything the visitor has stood on, for the fog and the exhibits.
+	// Everything the visitor has stood on, for the fog.
 	const walked: Pos[] = [start, ...run.trail];
 	const visible = (x: number, y: number) => walked.some((p) => (p.x - x) ** 2 + (p.y - y) ** 2 <= SIGHT * SIGHT);
-	const visited = new Set(walked.map((p) => [...(room.grid[p.y] ?? '')][p.x]).filter(isExhibit));
 
 	const body = [
 		...title(ctx, `Salle ${room.id} — ${clean(room.title)}`),
@@ -83,17 +81,16 @@ export function renderRoom(ctx: Ctx, room: RoomWithId, state: RoomState = {}): s
 	}
 	if (run.exit) body.push(...exitLines(ctx, room, run.exit, via, next));
 
-	// Exhibits: details only for the plinths you have stepped on.
+	// Exhibits: a description only while you stand on its plinth.
 	const exhibits = Object.entries(room.exhibits ?? {});
-	const seen = exhibits.filter(([key]) => visited.has(key));
 	if (exhibits.length) {
 		body.push(...title(ctx, 'Objets exposés'));
-		for (const [key, ex] of seen) {
-			const here = key === run.exhibitKey;
+		const ex = run.exhibitKey ? room.exhibits?.[run.exhibitKey] : undefined;
+		if (ex) {
 			body.push('');
 			body.push(
 				'  ' +
-					c.yellow(here ? '◆▸' : '◆ ') +
+					c.yellow('◆▸') +
 					' ' +
 					c.bold(truncate(clean(ex.title), WIDTH - 16)) +
 					c.gray(' · ') +
@@ -102,16 +99,14 @@ export function renderRoom(ctx: Ctx, room: RoomWithId, state: RoomState = {}): s
 			body.push(...indent(wrap(ex.text ?? '', WIDTH - 6), 5));
 			if (ex.fact) body.push(...indent(wrap('↳ ' + ex.fact, WIDTH - 6), 5).map((l) => c.italic(c.gray(l))));
 		}
-		const left = exhibits.length - seen.length;
-		if (left) {
-			body.push('');
-			body.push(
-				'  ' +
-					c.gray(`${left} objet${left > 1 ? 's' : ''} encore à découvrir : marche sur un `) +
-					c.yellow('◆') +
-					c.gray(' pour lire sa fiche.')
-			);
-		}
+		const n = exhibits.length;
+		body.push('');
+		body.push(
+			'  ' +
+				c.gray(`${n} objet${n > 1 ? 's' : ''} dans cette salle : tiens-toi sur un `) +
+				c.yellow('◆') +
+				c.gray(' pour lire sa fiche.')
+		);
 	}
 
 	// Guestbook
