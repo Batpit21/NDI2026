@@ -1,21 +1,32 @@
 {
-  "name": "sample-grid",
-  "version": "1.0.0",
-  "description": "Example excalibur grid based movement",
-  "scripts": {
-    "start": "parcel serve index.html",
-    "build": "parcel build index.html --dist-dir ./dist --public-url /",
-    "server": "node --watch server/index.js",
-    "check:width": "node scripts/check-width.js"
-  },
-  "author": "Erik Onarheim",
-  "license": "BSD-2-Clause",
-  "devDependencies": {
-    "parcel": "2.11.0",
-    "typescript": "5.3.3"
-  },
-  "dependencies": {
-    "excalibur": "0.29.0",
-    "express": "^5.3.0"
-  }
+	"name": "ndi2026",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"description": "Musée des Souvenirs du Futur — La Nuit de l'Info 2026 (Excalibur.js + Express)",
+	"engines": {
+		"node": ">=20"
+	},
+	"scripts": {
+		"dev": "node server/index.js",
+		"build": "vite build",
+		"start": "node server/index.js --prod",
+		"typecheck": "tsc --noEmit",
+		"check:width": "node scripts/check-width.js"
+	},
+	"dependencies": {
+		"excalibur": "^1.0.1",
+		"express": "^5.3.0"
+	},
+	"devDependencies": {
+		"typescript": "^7.0.2",
+		"vite": "^8.4.1"
+	},
+	"allowScripts": {
+		"@parcel/watcher@2.4.0": true,
+		"@swc/core@1.4.0": true,
+		"core-js@3.35.1": true,
+		"lmdb@2.8.5": true,
+		"msgpackr-extract@3.0.2": true
+	}
 }
