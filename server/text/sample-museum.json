@@ -1,0 +1,329 @@
+{
+	"version": 1,
+	"title": "Musée des Souvenirs du Futur",
+	"countdownSeconds": 420,
+	"_comment": "Fixture used by P2 (terminal + visit pages) until data/museum.json exists. Not the real content: P6 owns data/museum.json.",
+	"floors": [
+		{
+			"id": 4,
+			"label": "2036–2046",
+			"hidden": false,
+			"palette": "floor4",
+			"music": "floor4",
+			"rooms": ["4:1"]
+		},
+		{
+			"id": 3,
+			"label": "2026–2036",
+			"hidden": false,
+			"palette": "floor3",
+			"music": "floor3",
+			"rooms": ["3:1"]
+		},
+		{
+			"id": 2,
+			"label": "2016–2026",
+			"hidden": false,
+			"palette": "floor2",
+			"music": "floor2",
+			"rooms": ["2:1"]
+		},
+		{
+			"id": 1,
+			"label": "2006–2016",
+			"hidden": false,
+			"palette": "floor1",
+			"music": "floor1",
+			"rooms": ["1:1", "1:2", "1:3"]
+		},
+		{
+			"id": 0,
+			"label": "2026",
+			"hidden": false,
+			"palette": "hall",
+			"music": "hall",
+			"rooms": ["0:1", "0:2", "0:3"]
+		},
+		{
+			"id": -1,
+			"label": "ARCHIVE",
+			"hidden": true,
+			"palette": "retro16",
+			"music": "chiptune",
+			"rooms": ["-1:1"]
+		}
+	],
+	"rooms": {
+		"0:1": {
+			"floor": 0,
+			"number": 1,
+			"title": "Hall d'entrée",
+			"theme": { "palette": "hall", "background": "bg_0_1", "music": "hall" },
+			"grid": [
+				"##############################",
+				"#@...........................#",
+				"#...a........................#",
+				"#............................1",
+				"#.........b..................9",
+				"##############################"
+			],
+			"doors": {
+				"1": { "plaque": 1, "to": "0:2", "effects": ["points:+50"], "rotateEvery": 45 },
+				"9": { "plaque": 9, "to": "0:3", "effects": ["points:+10"], "rotateEvery": 45 }
+			},
+			"exhibits": {
+				"a": {
+					"title": "Le plan du musée",
+					"year": 2026,
+					"text": "Exemple de fiche. Cinq étages, une décennie chacun.",
+					"fact": "Exemple d'anecdote."
+				},
+				"b": {
+					"title": "Le requin-marteau",
+					"year": 2046,
+					"text": "Exemple de fiche pour la mascotte.",
+					"fact": "Exemple d'anecdote."
+				}
+			},
+			"events": [{ "on": "enter", "type": "message", "text": "Bienvenue." }]
+		},
+		"0:2": {
+			"floor": 0,
+			"number": 2,
+			"title": "L'ascenseur",
+			"theme": { "palette": "hall", "background": "bg_0_2", "music": "hall" },
+			"grid": [
+				"##############################",
+				"#......................#.....#",
+				"2..........a...........#..v..#",
+				"#.....................?%.....#",
+				"#^.....................#.....#",
+				"##############################"
+			],
+			"doors": { "2": { "plaque": 2, "to": "0:1", "effects": ["points:+10"], "rotateEvery": 45 } },
+			"stairs": { "up": "1:1", "down": "-1:1" },
+			"secretWalls": [[23, 3]],
+			"exhibits": {
+				"a": {
+					"title": "L'afficheur d'étage",
+					"year": 2026,
+					"text": "Exemple de fiche.",
+					"fact": "Exemple d'anecdote."
+				}
+			},
+			"events": []
+		},
+		"0:3": {
+			"floor": 0,
+			"number": 3,
+			"title": "Le classement",
+			"theme": { "palette": "hall", "background": "bg_0_3", "music": "hall" },
+			"grid": [
+				"####################",
+				"#..................#",
+				"8......a...........#",
+				"####################"
+			],
+			"doors": { "8": { "plaque": 8, "to": "0:1", "effects": ["points:+10"], "rotateEvery": 45 } },
+			"exhibits": {
+				"a": {
+					"title": "Le tableau des scores",
+					"year": 2026,
+					"text": "Exemple de fiche.",
+					"fact": "Exemple d'anecdote."
+				}
+			},
+			"events": []
+		},
+		"1:1": {
+			"floor": 1,
+			"number": 1,
+			"title": "Le grand départ",
+			"theme": { "palette": "floor1", "background": "bg_1_1", "music": "floor1" },
+			"grid": [
+				"####################",
+				"#v.......a........^#",
+				"#..................3",
+				"#.......b..........#",
+				"####################"
+			],
+			"doors": {
+				"3": { "plaque": 3, "to": "1:2", "effects": ["points:+50", "time:-10"], "rotateEvery": 45 }
+			},
+			"stairs": { "up": "2:1", "down": "0:2" },
+			"exhibits": {
+				"a": {
+					"title": "Exemple A",
+					"year": 2008,
+					"text": "Exemple de fiche.",
+					"fact": "Exemple d'anecdote."
+				},
+				"b": {
+					"title": "Exemple B",
+					"year": 2012,
+					"text": "Exemple de fiche.",
+					"fact": "Exemple d'anecdote."
+				}
+			},
+			"events": []
+		},
+		"1:2": {
+			"floor": 1,
+			"number": 2,
+			"title": "La poche connectée",
+			"theme": { "palette": "floor1", "background": "bg_1_2", "music": "floor1" },
+			"grid": [
+				"####################",
+				"#@.......#....a....#",
+				"4........%.........6",
+				"#..b...............#",
+				"####################"
+			],
+			"doors": {
+				"4": { "plaque": 4, "to": "1:1", "effects": ["points:+10"], "rotateEvery": 45 },
+				"6": {
+					"plaque": 6,
+					"to": "1:3",
+					"effects": ["points:+50", "invertControls:10"],
+					"rotateEvery": 45
+				}
+			},
+			"exhibits": {
+				"a": {
+					"title": "Le smartphone tactile",
+					"year": 2007,
+					"text": "Exemple de fiche : un téléphone sans clavier physique, piloté au doigt, présenté en janvier 2007. Le texte réel fait au plus 400 caractères et il est rédigé par l'équipe contenu dans data/museum.json, puis lu à l'identique par le jeu, les pages de visite et curl.",
+					"fact": "Exemple d'anecdote surprenante."
+				},
+				"b": {
+					"title": "Le premier SMS",
+					"year": 1992,
+					"text": "Exemple de fiche mal classée.",
+					"fact": "Exemple d'anecdote.",
+					"anomaly": "A3"
+				}
+			},
+			"events": [{ "on": "enter", "type": "message", "text": "…" }]
+		},
+		"1:3": {
+			"floor": 1,
+			"number": 3,
+			"title": "Le réseau social",
+			"theme": { "palette": "floor1", "background": "bg_1_3", "music": "floor1" },
+			"grid": [
+				"####################",
+				"5.........a........#",
+				"#..................7",
+				"####################"
+			],
+			"doors": {
+				"5": { "plaque": 5, "to": "1:2", "effects": ["points:+10"], "rotateEvery": 45 },
+				"7": { "plaque": 7, "to": "1:1", "effects": ["fog:10"], "rotateEvery": 45 }
+			},
+			"exhibits": {
+				"a": {
+					"title": "Exemple C",
+					"year": 2010,
+					"text": "Exemple de fiche.",
+					"fact": "Exemple d'anecdote."
+				}
+			},
+			"events": []
+		},
+		"2:1": {
+			"floor": 2,
+			"number": 1,
+			"title": "Exemple étage 2",
+			"theme": { "palette": "floor2", "background": "bg_2_1", "music": "floor2" },
+			"grid": ["################", "#v....a.......^#", "#..............#", "################"],
+			"stairs": { "up": "3:1", "down": "1:1" },
+			"doors": {},
+			"exhibits": {
+				"a": {
+					"title": "Exemple D",
+					"year": 2019,
+					"text": "Exemple de fiche.",
+					"fact": "Exemple d'anecdote."
+				}
+			},
+			"events": []
+		},
+		"3:1": {
+			"floor": 3,
+			"number": 1,
+			"title": "Exemple étage 3",
+			"theme": { "palette": "floor3", "background": "bg_3_1", "music": "floor3" },
+			"grid": ["################", "#v....a.......^#", "#..............#", "################"],
+			"stairs": { "up": "4:1", "down": "2:1" },
+			"doors": {},
+			"exhibits": {
+				"a": {
+					"title": "Exemple E",
+					"year": 2031,
+					"text": "Exemple de fiche.",
+					"fact": "Exemple d'anecdote."
+				}
+			},
+			"events": []
+		},
+		"4:1": {
+			"floor": 4,
+			"number": 1,
+			"title": "Retour vers 2046",
+			"theme": { "palette": "floor4", "background": "bg_4_1", "music": "floor4" },
+			"grid": ["################", "#v....a.......X#", "#..............#", "################"],
+			"stairs": { "down": "3:1" },
+			"doors": {},
+			"exhibits": {
+				"a": {
+					"title": "Exemple F",
+					"year": 2044,
+					"text": "Exemple de fiche.",
+					"fact": "Exemple d'anecdote."
+				}
+			},
+			"events": []
+		},
+		"-1:1": {
+			"floor": -1,
+			"number": 1,
+			"title": "Archive corrompue",
+			"theme": { "palette": "retro16", "background": "bg_m1_1", "music": "chiptune" },
+			"grid": [
+				"####################",
+				"#^.......a.........#",
+				"#..................#",
+				"####################"
+			],
+			"stairs": { "up": "0:2" },
+			"doors": {},
+			"exhibits": {
+				"a": {
+					"title": "Exemple G",
+					"year": 1991,
+					"text": "Exemple de fiche.",
+					"fact": "Exemple d'anecdote."
+				}
+			},
+			"events": []
+		},
+		"x:67": {
+			"floor": "x",
+			"number": 67,
+			"title": "Tasty Crousty",
+			"theme": { "palette": "floor4", "background": "bg_x_67", "music": "floor4" },
+			"grid": ["############", "#....a.....#", "############"],
+			"doors": {},
+			"exhibits": {
+				"a": {
+					"title": "Tasty Crousty",
+					"year": 2041,
+					"text": "Exemple de fiche.",
+					"fact": "Exemple d'anecdote."
+				}
+			},
+			"events": []
+		}
+	},
+	"sequences": [{ "plaques": [6, 7], "to": "x:67" }]
+}

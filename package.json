@@ -4,7 +4,9 @@
   "description": "Example excalibur grid based movement",
   "scripts": {
     "start": "parcel serve index.html",
-    "build": "parcel build index.html --dist-dir ./dist --public-url /"
+    "build": "parcel build index.html --dist-dir ./dist --public-url /",
+    "server": "node --watch server/index.js",
+    "check:width": "node scripts/check-width.js"
   },
   "author": "Erik Onarheim",
   "license": "BSD-2-Clause",
@@ -13,6 +15,7 @@
     "typescript": "5.3.3"
   },
   "dependencies": {
-    "excalibur": "0.29.0"
+    "excalibur": "0.29.0",
+    "express": "^5.3.0"
   }
 }
