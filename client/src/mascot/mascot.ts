@@ -1,6 +1,9 @@
 import '../events';
 import './mascot.css';
-import xutUrl from './images/xut.png';
+import xutUrl1 from './images/xut.png';
+import xutUrl2 from './images/xuttilt.png';
+import xuturl3 from './images/xutsmear.png';
+
 
 export class Mascot {
 	static messagedico: Record<string, string> = {
@@ -12,6 +15,9 @@ export class Mascot {
 		chargement: 'Chargement en cours...'
 	};
 
+	imageList: string[] = [xutUrl1, xutUrl2, xuturl3]
+	imageIndex: number = 0;
+	imageInterval: number = 5000; // Intervalle de changement d'image en millisecondes
 	static instance: Mascot | null = null;
 	mute = false;
 	reduit = false;
@@ -28,11 +34,32 @@ export class Mascot {
 		this.root.id = 'mascot';
 		this.root.innerHTML = `
 			<div id="mascot-bulle"><p id="mascot-message"></p></div>
-			<div id="mascot-image"><img src="${xutUrl}" alt="Mascotte" /></div>
+			<div id="mascot-image"><img src="${this.imageList[this.imageIndex]}" alt="Mascotte" /></div>
 		`;
 		this.bulle = this.root.querySelector('#mascot-bulle')!;
 		this.messageEl = this.root.querySelector('#mascot-message')!;
 		parent.appendChild(this.root);
+		this.startImageAnimation();
+	}
+
+	setimage(index: number): void {
+		if (index < 0 || index >= this.imageList.length) {
+			console.warn(`Invalid image index: ${index}`);
+			return;
+		}
+		this.imageIndex = index;
+		const imgEl = this.root.querySelector('#mascot-image img') as HTMLImageElement;
+		imgEl.src = this.imageList[this.imageIndex];
+	}
+
+	nextimage(): void {
+		this.setimage((this.imageIndex + 1) % this.imageList.length);
+	}
+
+	startImageAnimation(): void {
+		setInterval(() => {
+			this.nextimage();
+		}, this.imageInterval);
 	}
 
 	static getInstance(): Mascot {
