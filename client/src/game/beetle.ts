@@ -1,12 +1,27 @@
 import * as ex from 'excalibur';
 import { Resources } from './resources';
 import { DirtGrid } from './dirt-grid';
-import { RotationType, Vector } from 'excalibur';
+import { Vector } from 'excalibur';
 import { RawLevel } from './rawlevel';
 import { Exhibit } from './exhibit';
 
+/** Rows of AH-People2.png, one per direction the character faces. */
+const FACING_ROW = { down: 0, left: 1, right: 2, up: 3 } as const;
+type Facing = keyof typeof FACING_ROW;
+
+function facingOf(direction: Vector): Facing {
+    if (direction.x < 0) return 'left';
+    if (direction.x > 0) return 'right';
+    return direction.y < 0 ? 'up' : 'down';
+}
+
+/** The player character (kept as Beetle, the name the rest of the game uses). */
 export class Beetle extends ex.Actor {
-    animation!: ex.Animation;
+    /** Walking animation for each direction. */
+    walk!: Record<Facing, ex.Animation>;
+    /** Standing still: the middle frame of each direction. */
+    idle!: Record<Facing, ex.Sprite>;
+    facing: Facing = 'down';
     dir: ex.Vector = Vector.Right;
     moving: boolean = false;
 
@@ -25,22 +40,22 @@ export class Beetle extends ex.Actor {
 
     onInitialize(engine: ex.Engine) {
         const sheet = ex.SpriteSheet.fromImageSource({
-            image: Resources.BeetleImage,
+            image: Resources.PlayerImage,
             grid: {
                 spriteWidth: 64,
                 spriteHeight: 64,
-                rows: 1,
+                rows: 4,
                 columns: 3,
             },
         });
 
-        this.animation = ex.Animation.fromSpriteSheet(
-            sheet,
-            [0, 1, 2],
-            100,
-            ex.AnimationStrategy.PingPong
-        );
-        this.graphics.use(this.animation);
+        const facings = Object.keys(FACING_ROW) as Facing[];
+        this.walk = Object.fromEntries(facings.map((f) => {
+            const row = FACING_ROW[f];
+            return [f, ex.Animation.fromSpriteSheet(sheet, [row * 3, row * 3 + 1, row * 3 + 2], 120, ex.AnimationStrategy.PingPong)];
+        })) as Record<Facing, ex.Animation>;
+        this.idle = Object.fromEntries(facings.map((f) => [f, sheet.getSprite(1, FACING_ROW[f])])) as Record<Facing, ex.Sprite>;
+        this.graphics.use(this.idle[this.facing]);
 
         engine.input.keyboard.on("hold", (evt) => {
             let dir = Vector.Down;
@@ -92,17 +107,17 @@ export class Beetle extends ex.Actor {
             this.tileX = futureTile.x;
             this.tileY = futureTile.y;
 
-            this.actions.rotateTo(
-                Math.atan2(direction.y, direction.x),
-                Math.PI * 4,
-                RotationType.ShortestPath
-            ).moveTo({
+            // Face the way we go and walk there, then stand still.
+            this.facing = facingOf(direction);
+            this.graphics.use(this.walk[this.facing]);
+            this.actions.moveTo({
                 // Tile pos is the world pixel position of the tile
                 pos: futureTile.pos.add(ex.vec(32, 32)),
                 duration: 500,
                 easing: ex.easeInOutCubic
             }).callMethod(() => {
                 this.moving = false;
+                this.graphics.use(this.idle[this.facing]);
             });
         } else {
             if (!Resources.ClankSound.isPlaying && !this.moving) {
