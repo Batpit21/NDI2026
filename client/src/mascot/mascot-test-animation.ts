@@ -55,6 +55,20 @@ $('shake').addEventListener('click', () =>
 );
 $('shake-stop').addEventListener('click', () => mascot.stopShake());
 
+// --- Move.
+const num = (id: string) => Number($<HTMLInputElement>(id).value);
+const moveTo = (x: number, y: number) => mascot.moveTo(x, y, num('move-duration'), num('move-trip'));
+$('move').addEventListener('click', () => moveTo(num('move-x'), num('move-y')));
+$('move-back').addEventListener('click', () => mascot.moveBack(num('move-trip')));
+// Click mode: a click anywhere outside the controls sends the mascot there.
+document.addEventListener('click', (e) => {
+	if (!$<HTMLInputElement>('move-click').checked) return;
+	if ((e.target as HTMLElement).closest('button, input, select, label, #mascot')) return;
+	$<HTMLInputElement>('move-x').value = String(e.clientX);
+	$<HTMLInputElement>('move-y').value = String(e.clientY);
+	moveTo(e.clientX, e.clientY);
+});
+
 // --- Idle loop.
 const interval = $<HTMLInputElement>('interval');
 interval.value = String(mascot.imageInterval);
@@ -114,6 +128,7 @@ function watch(now: number): void {
 		`animatype     : ${mascot.animatype}`,
 		`imageInterval : ${mascot.imageInterval} ms`,
 		`reduit        : ${mascot.reduit}`,
+		`déplacée      : ${mascot.isMoved()}`,
 		`tremble       : ${document.querySelector('#mascot-image')?.classList.contains('shaking') ?? false}`,
 		`mouvements réduits (système) : ${matchMedia('(prefers-reduced-motion: reduce)').matches}`,
 		`animations autorisées        : ${mascot.motionAllowed()}`

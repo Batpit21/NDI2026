@@ -126,6 +126,18 @@
 				</fieldset>
 
 				<fieldset>
+					<legend>Déplacement (moveTo / moveBack)</legend>
+					<label>x <input id="move-x" type="number" step="10" value="200" /></label>
+					<label>y <input id="move-y" type="number" step="10" value="200" /></label>
+					<label>durée (ms, 0 = reste) <input id="move-duration" type="number" min="0" step="500" value="3000" /></label>
+					<label>trajet (ms) <input id="move-trip" type="number" min="0" step="100" value="500" /></label>
+					<br />
+					<button id="move">moveTo</button>
+					<button id="move-back">moveBack</button>
+					<label><input id="move-click" type="checkbox" /> clic sur la page = moveTo à cet endroit</label>
+				</fieldset>
+
+				<fieldset>
 					<legend>Animation au repos</legend>
 					<label>imageInterval (ms) <input id="interval" type="number" min="200" step="500" /></label>
 					<br />

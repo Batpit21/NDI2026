@@ -103,7 +103,7 @@ export class Mascot {
 	imageDicoType: Record<string, number[]> = {
 		"blabla": [0, 2, 1, 1, 2, 0],
 		"break": [0, 1,  2, 1,  2, 1,  2, 2, 2, 0 ],
-		"breakfailed": [0, 1, 2, 2, 2, 0 ],
+		"breakfailed": [0, 1,   2, 2, 2,  2, 2, 2,   2, 2, 2,  2, 2, 2,   0 ],
 		"anomaly": [0, 1, 2, 1, 2, 2, 0],
 	};
 	/**
@@ -113,7 +113,7 @@ export class Mascot {
 	tremblementDico: Record<string, number[]> = {
 		"blabla": [0, 0, 0, 0, 0, 0],
 		"break": [0, 0,  3, 0,  3, 0,  4, 3, 2, 0 ],
-		"breakfailed": [0, 0,  10, 5, 2, 0 ],
+		"breakfailed": [0, 0,   12, 11, 10,  9, 8, 7,   6, 5, 4,  3, 2, 1,   0 ],
 		"anomaly": [0, 0, 2, 1, 2, 2, 0],
 	};
 	/** Durée de chaque étape de playAnimation, en ms. */
@@ -155,6 +155,13 @@ export class Mascot {
 	private shakeBase = 0;
 	/** Tremblement de l'étape en cours de playAnimation (px). */
 	private shakeAnim = 0;
+	/** Décalage actuel par rapport à la place normale (coin en bas à droite), en px. */
+	private offset = { x: 0, y: 0 };
+	private moveTimer: number | undefined;
+	/** Numéro de l'animation en cours (voir interruptAnimation). */
+	private animRun = 0;
+	/** Termine tout de suite l'attente de l'étape en cours de playAnimation. */
+	private wakeAnim: (() => void) | undefined;
 
 	private constructor(parent: HTMLElement = document.body) {
 		this.root = document.createElement('div');
@@ -205,37 +212,57 @@ export class Mascot {
 	 * Joue une fois un type d'animation : les images de imageDicoType[type], une
 	 * toutes les stepMs ms, avec à chaque étape le tremblement de tremblementDico[type].
 	 * Interrompt l'animation en cours.
+	 * @returns une promesse résolue à la fin de l'animation : true si elle est allée au
+	 * bout, false si une autre animation (ou stopImageAnimation) l'a interrompue.
+	 * `await mascot.playAnimation('break')` attend donc la fin avant de continuer.
 	 */
-	playAnimation(type = this.animatype, stepMs = this.animStepMs): void {
+	async playAnimation(type = this.animatype, stepMs = this.animStepMs): Promise<boolean> {
 		const images = this.imageDicoType[type];
 		if (!images) {
 			console.warn(`Unknown animation type: ${type}`);
-			return;
+			return false;
 		}
 		const shakes = this.tremblementDico[type] ?? [];
 		if (shakes.length !== images.length) {
 			console.warn(`tremblementDico["${type}"] a ${shakes.length} valeurs pour ${images.length} images`);
 		}
+		// This run's number: a later playAnimation (or stopImageAnimation) changes it,
+		// which ends this loop at its next step.
+		const run = this.interruptAnimation();
 		this.animatype = type;
-		window.clearTimeout(this.frameTimer);
 		this.animating = true;
-		const step = (i: number) => {
+		for (let i = 0; i < images.length; i++) {
 			this.setimage(images[i]);
 			// The image and its shake change together, at every step. A missing value or 0 =
 			// no shake from the animation (a shake() running at the same time keeps going).
 			this.shakeAnim = shakes[i] ?? 0;
 			this.applyShake();
-			if (i + 1 < images.length) {
-				this.frameTimer = window.setTimeout(() => step(i + 1), stepMs);
-			} else {
-				this.frameTimer = window.setTimeout(() => {
-					this.shakeAnim = 0;
-					this.applyShake();
-					this.animating = false;
-				}, stepMs);
-			}
-		};
-		step(0);
+			await this.animSleep(stepMs);
+			if (run !== this.animRun) return false; // interrompue : la suivante a pris la main
+		}
+		this.shakeAnim = 0;
+		this.applyShake();
+		this.animating = false;
+		return true;
+	}
+
+	/** Stops the running playAnimation / playTilt (its promise resolves to false). Returns the new run number. */
+	private interruptAnimation(): number {
+		window.clearTimeout(this.frameTimer);
+		this.wakeAnim?.(); // an interrupted playAnimation must not stay pending
+		this.wakeAnim = undefined;
+		return ++this.animRun;
+	}
+
+	/** Waits ms between two steps; interruptAnimation() ends the wait early. */
+	private animSleep(ms: number): Promise<void> {
+		return new Promise((resolve) => {
+			this.wakeAnim = resolve;
+			this.frameTimer = window.setTimeout(() => {
+				this.wakeAnim = undefined;
+				resolve();
+			}, ms);
+		});
 	}
 
 	/** Plays the head tilt once (normal → smear → penchée → smear → normal). */
@@ -271,7 +298,7 @@ export class Mascot {
 
 	stopImageAnimation(): void {
 		window.clearTimeout(this.idleTimer);
-		window.clearTimeout(this.frameTimer);
+		this.interruptAnimation();
 		this.animating = false;
 		this.shakeAnim = 0;
 		this.applyShake();
@@ -328,6 +355,51 @@ export class Mascot {
 		} else {
 			this.imageBox.classList.remove('shaking');
 		}
+	}
+
+	/**
+	 * Déplace temporairement la mascotte : le centre de son image va en (x, y), en px
+	 * dans la fenêtre (comme clientX / clientY d'un clic). Elle reste toujours entière à l'écran.
+	 * @param duree temps passé là-bas en ms avant de revenir dans son coin (0 = reste jusqu'à moveBack)
+	 * @param trajetMs durée du trajet en ms (instantané si le système demande moins d'animations)
+	 */
+	async moveTo(x: number, y: number, duree = 3000, trajetMs = 500): Promise<void> {
+		window.clearTimeout(this.moveTimer);
+		// Where the image is without any move: its current place minus the offset shown
+		// right now (mid-trip, that is not this.offset yet).
+		const r = this.imageBox.getBoundingClientRect();
+		const [shownX = 0, shownY = 0] = getComputedStyle(this.root).translate.split(' ').map(parseFloat);
+		const homeX = r.left + r.width / 2 - (Number.isNaN(shownX) ? 0 : shownX);
+		const homeY = r.top + r.height / 2 - (Number.isNaN(shownY) ? 0 : shownY);
+		// Keep the whole image inside the window.
+		const cx = Math.min(Math.max(x, r.width / 2), window.innerWidth - r.width / 2);
+		const cy = Math.min(Math.max(y, r.height / 2), window.innerHeight - r.height / 2);
+		this.setOffset(cx - homeX, cy - homeY, trajetMs);
+		// The bubble normally sits above and to the left: flip it if it would leave the window.
+		const bulleW = 222; // 200px + padding + border (see mascot.css)
+		this.root.classList.toggle('bulle-a-droite', cx + r.width / 2 - bulleW < 0);
+		this.root.classList.toggle('bulle-dessous', cy - r.height / 2 < 100);
+		// if (duree > 0) this.moveTimer = window.setTimeout(() => this.moveBack(trajetMs), trajetMs + duree);
+		return new Promise(resolve => setTimeout(resolve, trajetMs));
+	}
+
+	/** Ramène la mascotte à sa place (coin en bas à droite). */
+	async moveBack(trajetMs = 500): Promise<void> {
+		window.clearTimeout(this.moveTimer);
+		this.setOffset(0, 0, trajetMs);
+		this.root.classList.remove('bulle-a-droite', 'bulle-dessous');
+		return new Promise(resolve => setTimeout(resolve, trajetMs));
+	}
+
+	/** Vrai si la mascotte n'est pas à sa place normale. */
+	isMoved(): boolean {
+		return this.offset.x !== 0 || this.offset.y !== 0;
+	}
+
+	private setOffset(dx: number, dy: number, trajetMs: number): void {
+		this.offset = { x: Math.round(dx), y: Math.round(dy) };
+		this.root.style.setProperty('--move-ms', `${this.motionAllowed() ? trajetMs : 0}ms`);
+		this.root.style.translate = `${this.offset.x}px ${this.offset.y}px`;
 	}
 
 	static getInstance(): Mascot {
@@ -407,15 +479,19 @@ window.addEventListener('museum:door:effect', (event) => {
 	
 });
 
-window.addEventListener('museum:wall:shot', (event) => {
+window.addEventListener('museum:wall:shot', async (event) => {
 	const { breakable, x, y } = event.detail;
 	const mascot = Mascot.getInstance();
-	
+	await mascot.moveTo(x, y, 500);
 	if (breakable) {
-		mascot.playAnimation('break', 150);
+		
+		await mascot.playAnimation('break', 150);
+		await mascot.moveBack(500);	
 		mascot.messageOpen(`Vous avez tiré sur un mur cassable !`, 3000);
 	} else {
-		mascot.playAnimation('breakfailed', 150);
+		
+		await mascot.playAnimation('breakfailed', 150);
+		await mascot.moveBack(500);
 		mascot.messageOpen(`Vous avez tiré sur un mur indestructible !`, 3000);
 	}
 	

@@ -3,6 +3,19 @@
   bottom: 20px;
   right: 20px;
   z-index: 10; /* above the Excalibur canvas */
+  /* Mascot.moveTo / moveBack set translate and --move-ms (trip duration). */
+  transition: translate var(--move-ms, 0ms) ease-in-out;
+}
+
+/* Near the left / top edge, the bubble goes to the right / below the mascot. */
+#mascot.bulle-a-droite #mascot-bulle {
+  right: auto;
+  left: 0;
+}
+
+#mascot.bulle-dessous #mascot-bulle {
+  bottom: auto;
+  top: 100%;
 }
 
 #mascot-bulle {
