@@ -14,7 +14,16 @@ export class DirtGrid {
         //Import des sprites
         const backgroundDirt = Resources.DirtBackgroundImage.toSprite();
         const wallSprite = Resources.DirtForegroundImage.toSprite();
-        const eventSprite = Resources.EventImage.toSprite();
+        // Exhibits: a spinning coin. coin.png is a strip of 6 frames of 32x32: cut it
+        // into a sprite sheet and loop through the frames. A tile has no `graphics`
+        // (only actors do): the animation goes through tile.addGraphic, and the
+        // TileMap ticks it while drawing. One shared animation: every coin spins in step.
+        const coinSheet = ex.SpriteSheet.fromImageSource({
+            image: Resources.EventImage,
+            grid: { spriteWidth: 32, spriteHeight: 32, rows: 1, columns: 6 }
+        });
+        const eventAnimation = ex.Animation.fromSpriteSheet(coinSheet, [0, 1, 2, 3, 4, 5], 120, ex.AnimationStrategy.Loop);
+        eventAnimation.scale = ex.vec(2, 2); // 32px frames on 64px tiles
 
         const playerSprite = Resources.DirtForegroundImage.toSprite();
         const cleSprite = Resources.DirtForegroundImage.toSprite();
@@ -50,7 +59,7 @@ export class DirtGrid {
                 tile.data.set("symbol", dico[key]);
                 tile.data.set("isEvent", false);
                 if(symboleEvent.test(dico[key])) {
-                    tile.addGraphic(eventSprite);
+                    tile.addGraphic(eventAnimation);
                     tile.data.set("isEvent", true);
                 }
                 else if(symboleCle.test(dico[key])){
