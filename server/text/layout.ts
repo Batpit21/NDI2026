@@ -1,24 +1,27 @@
 // Shared frame for every terminal screen: header, body, footer with the next
 // commands and the copyright (2046 in the terminal: anomaly A7).
-import { palette, pad, width, WIDTH } from './ansi.js';
+import { palette, pad, width, WIDTH, type Palette } from './ansi.ts';
+import type { Museum } from './data.ts';
 
-/**
- * @typedef {object} Ctx
- * @property {ReturnType<typeof palette>} c   colour functions
- * @property {boolean} color                  colours enabled
- * @property {string} base                    site origin, e.g. https://musee.example
- * @property {import('./data.js').Museum} museum
- */
+export interface Ctx {
+	/** colour functions (identity when colours are off) */
+	c: Palette;
+	color: boolean;
+	/** site origin, e.g. https://musee.example */
+	base: string;
+	museum: Museum;
+}
 
-/** @param {{ base: string, color: boolean, museum: import('./data.js').Museum }} o @returns {Ctx} */
-export function makeCtx({ base, color, museum }) {
+/** [path or full curl command, description] */
+export type Command = [string, string];
+
+export function makeCtx({ base, color, museum }: { base: string; color: boolean; museum: Museum }): Ctx {
 	return { c: palette(color), color, base: base.replace(/\/$/, ''), museum };
 }
 
 export const RULE = '─'.repeat(WIDTH - 4);
 
-/** @param {Ctx} ctx @param {string} [subtitle] */
-export function header(ctx, subtitle = '') {
+export function header(ctx: Ctx, subtitle = ''): string[] {
 	const { c } = ctx;
 	const left = c.bold(c.brightCyan('MUSÉE DES SOUVENIRS DU FUTUR'));
 	const right = subtitle ? c.gray(subtitle) : '';
@@ -29,23 +32,18 @@ export function header(ctx, subtitle = '') {
 /**
  * The curl command for a path (full commands are kept as they are). URLs with
  * ? or & are quoted so the shell does not glob or background them.
- * @param {Ctx} ctx @param {string} cmd
  */
-export function curlFor(ctx, cmd) {
+export function curlFor(ctx: Ctx, cmd: string): string {
 	if (cmd.startsWith('curl')) return cmd;
-	const keep = ctx.color ? '' : (cmd.includes('?') ? '&' : '?') + 'nocolor=1';
+	const keep = ctx.color ? '' : (cmd.includes('?') ? '&' : '?') + 'no_colors';
 	const u = ctx.base + cmd + keep;
 	return `curl -sL ${/[?&]/.test(u) ? `'${u}'` : u}`;
 }
 
-/**
- * One command per entry: [path, description]. Fits on one line when possible.
- * @param {Ctx} ctx @param {Array<[string, string]>} cmds
- */
-export function commandLines(ctx, cmds) {
+/** One command per entry. Fits on one line when possible. */
+export function commandLines(ctx: Ctx, cmds: Command[]): string[] {
 	const { c } = ctx;
-	/** @type {string[]} */
-	const out = [];
+	const out: string[] = [];
 	for (const [cmd, desc] of cmds) {
 		const full = curlFor(ctx, cmd);
 		const line = '  ' + c.gray('▸ ') + pad(desc, 22) + c.brightGreen(full);
@@ -64,8 +62,7 @@ export function commandLines(ctx, cmds) {
 	return out;
 }
 
-/** @param {Ctx} ctx @param {Array<[string, string]>} next @param {string} [note] @param {string} [nextTitle] */
-export function footer(ctx, next, note, nextTitle = 'Et maintenant ?') {
+export function footer(ctx: Ctx, next: Command[], note?: string, nextTitle = 'Et maintenant ?'): string[] {
 	const { c } = ctx;
 	const lines = ['', '  ' + c.gray(RULE)];
 	if (next.length) {
@@ -74,23 +71,28 @@ export function footer(ctx, next, note, nextTitle = 'Et maintenant ?') {
 	}
 	const right = '© 2046';
 	const left =
-		note ?? (ctx.color ? 'Pas de couleur ? ajoute ?nocolor=1' : 'Couleurs coupées (?nocolor=1)');
+		note ?? (ctx.color ? 'Pas de couleur ? ajoute ?no_colors' : 'Couleurs coupées (?no_colors)');
 	lines.push('');
 	lines.push('  ' + c.gray(pad(left, WIDTH - 4 - right.length) + right));
 	lines.push('');
 	return lines;
 }
 
-/**
- * Full screen.
- * @param {Ctx} ctx
- * @param {{ subtitle?: string, body: string[], next: Array<[string, string]>, note?: string, nextTitle?: string }} o
- */
-export function screen(ctx, { subtitle, body, next, note, nextTitle }) {
+/** Full screen. */
+export function screen(
+	ctx: Ctx,
+	{
+		subtitle,
+		body,
+		next,
+		note,
+		nextTitle
+	}: { subtitle?: string; body: string[]; next: Command[]; note?: string; nextTitle?: string }
+): string {
 	return [...header(ctx, subtitle), ...body, ...footer(ctx, next, note, nextTitle)].join('\n');
 }
 
 /** A section title inside the body. */
-export function title(/** @type {Ctx} */ ctx, /** @type {string} */ text) {
+export function title(ctx: Ctx, text: string): string[] {
 	return ['', '  ' + ctx.c.bold(ctx.c.brightYellow(text))];
 }

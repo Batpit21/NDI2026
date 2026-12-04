@@ -1,17 +1,21 @@
-import { clean, truncate, wrap, indent, width, WIDTH } from './ansi.js';
-import { screen, title, curlFor } from './layout.js';
-import { renderGrid, legend } from './grid.js';
-import { getFloor, roomPath } from './data.js';
-import { replay, spawnOf, nextVia, shortestPath, trailQuery } from './maze.js';
+import { clean, truncate, wrap, indent, width, WIDTH } from './ansi.ts';
+import { screen, title, curlFor, type Command, type Ctx } from './layout.ts';
+import { renderGrid, legend } from './grid.ts';
+import { getFloor, roomPath, type GuestbookEntry, type RoomWithId } from './data.ts';
+import { replay, spawnOf, nextVia, shortestPath, trailQuery, type Exit, type Run } from './maze.ts';
+
+export interface RoomState {
+	moves?: string;
+	from?: string | null;
+	via?: number[];
+	guestbook?: GuestbookEntry[];
+}
 
 /**
  * Room screen: ASCII grid + exhibits + last 3 guestbook messages.
- * With `moves` it replays them from the spawn (stateless maze).
- * @param {import('./layout.js').Ctx} ctx
- * @param {import('./data.js').RoomWithId} room
- * @param {{ moves?: string, from?: string|null, via?: number[], guestbook?: import('./data.js').GuestbookEntry[] }} [state]
+ * With `moves` it replays them from the spawn (stateless maze, curl only).
  */
-export function renderRoom(ctx, room, state = {}) {
+export function renderRoom(ctx: Ctx, room: RoomWithId, state: RoomState = {}): string {
 	const { c, museum } = ctx;
 	const moves = state.moves ?? '';
 	const via = state.via ?? [];
@@ -19,17 +23,10 @@ export function renderRoom(ctx, room, state = {}) {
 	const path = roomPath(room.id);
 	const query = trailQuery(state.from, via);
 
-	const run = moves
+	const start = spawnOf(room, state.from);
+	const run: Run = moves
 		? replay(room, moves, { from: state.from, via, sequences: museum.sequences })
-		: {
-				pos: spawnOf(room, state.from),
-				trail: [],
-				exit: null,
-				exhibitKey: null,
-				bumps: 0,
-				used: 0,
-				ignored: 0
-			};
+		: { start, pos: start, trail: [], exit: null, exhibitKey: null, bumps: 0, used: 0, ignored: 0 };
 
 	const body = [
 		...title(ctx, `Salle ${room.id} — ${clean(room.title)}`),
@@ -39,8 +36,7 @@ export function renderRoom(ctx, room, state = {}) {
 		legend(ctx)
 	];
 
-	/** @type {Array<[string, string]>} */
-	const next = [];
+	const next: Command[] = [];
 
 	// What happened during the moves.
 	if (moves) {
@@ -54,11 +50,7 @@ export function renderRoom(ctx, room, state = {}) {
 		const ex = room.exhibits?.[run.exhibitKey];
 		if (ex)
 			body.push(
-				'  ' +
-					c.yellow('◆ ') +
-					'Tu es devant ' +
-					c.bold(clean(ex.title)) +
-					c.gray(` (${clean(ex.year)})`)
+				'  ' + c.yellow('◆ ') + 'Tu es devant ' + c.bold(clean(ex.title)) + c.gray(` (${clean(ex.year)})`)
 			);
 	}
 	if (run.exit) body.push(...exitLines(ctx, room, run.exit, via, next));
@@ -79,22 +71,19 @@ export function renderRoom(ctx, room, state = {}) {
 					c.cyan(clean(ex.year))
 			);
 			body.push(...indent(wrap(ex.text ?? '', WIDTH - 6), 5));
-			if (ex.fact)
-				body.push(...indent(wrap('↳ ' + ex.fact, WIDTH - 6), 5).map((l) => c.italic(c.gray(l))));
+			if (ex.fact) body.push(...indent(wrap('↳ ' + ex.fact, WIDTH - 6), 5).map((l) => c.italic(c.gray(l))));
 		}
 	}
 
 	// Guestbook
 	body.push(...title(ctx, "Livre d'or"));
 	const gb = (state.guestbook ?? []).slice(-3);
-	if (!gb.length)
-		body.push('  ' + c.gray('Personne n’a encore signé. Sois le premier ou la première.'));
+	if (!gb.length) body.push('  ' + c.gray('Personne n’a encore signé. Sois le premier ou la première.'));
 	for (const m of gb) body.push(...guestbookLine(ctx, m));
 
 	// Next commands
 	if (!run.exit) {
-		// Continue from here: the shortest path to the current tile, plus one step.
-		const start = spawnOf(room, state.from);
+		// Continue from here: the shortest path to the current tile.
 		const sofar = moves ? (shortestPath(room, start, run.pos) ?? moves) : '';
 		const cont = `${path}/${sofar || 'd'}${query}`;
 		if (width('    ' + curlFor(ctx, cont)) <= WIDTH)
@@ -113,10 +102,7 @@ export function renderRoom(ctx, room, state = {}) {
 				c.gray('→ à l’adresse pour te déplacer.')
 		);
 	}
-	next.push([
-		`curl -sL -d "pseudo=toi&message=bravo" ${ctx.base}${path}/livre-dor`,
-		"Signer le livre d'or"
-	]);
+	next.push([`curl -sL -d "pseudo=toi&message=bravo" ${ctx.base}${path}/livre-dor`, "Signer le livre d'or"]);
 	if (floor) next.push([`/etage/${floor.id}`, `L'étage ${floor.id}`]);
 	next.push(['/carte', 'Le plan']);
 
@@ -127,8 +113,7 @@ export function renderRoom(ctx, room, state = {}) {
 	});
 }
 
-/** @param {import('./data.js').GuestbookEntry} m */
-export function guestbookLine(/** @type {import('./layout.js').Ctx} */ ctx, m) {
+export function guestbookLine(ctx: Ctx, m: GuestbookEntry): string[] {
 	const { c } = ctx;
 	const who = clean(m.pseudo).slice(0, 16);
 	const msg = wrap(clean(m.message).slice(0, 140), WIDTH - 8 - who.length);
@@ -137,21 +122,12 @@ export function guestbookLine(/** @type {import('./layout.js').Ctx} */ ctx, m) {
 	);
 }
 
-/**
- * @param {import('./layout.js').Ctx} ctx
- * @param {import('./data.js').RoomWithId} room
- * @param {{ kind: string, to: string|null, plaque?: number, sequence?: number[] }} exit
- * @param {number[]} via
- * @param {Array<[string, string]>} next
- */
-function exitLines(ctx, room, exit, via, next) {
+function exitLines(ctx: Ctx, room: RoomWithId, exit: Exit, via: number[], next: Command[]): string[] {
 	const { c, museum } = ctx;
 	const out = [''];
 	const target = exit.to ? museum.rooms?.[exit.to] : null;
 	if (exit.kind === 'exit') {
-		out.push(
-			'  ' + c.bold(c.brightYellow('★ Sortie ! Retour vers 2046.')) + ' Tes souvenirs sont sauvés.'
-		);
+		out.push('  ' + c.bold(c.brightYellow('★ Sortie ! Retour vers 2046.')) + ' Tes souvenirs sont sauvés.');
 		next.push(['/classement', 'Le classement']);
 		return out;
 	}
@@ -159,21 +135,9 @@ function exitLines(ctx, room, exit, via, next) {
 		out.push('  ' + c.gray('Cette porte ne mène nulle part. Pour l’instant.'));
 		return out;
 	}
-	const what =
-		exit.kind === 'door'
-			? `Porte ${exit.plaque}`
-			: exit.kind === 'up'
-				? 'Escalier ▲'
-				: 'Escalier ▼';
-	out.push(
-		'  ' +
-			c.bold(c.brightCyan(what)) +
-			' → ' +
-			c.bold(clean(target.title)) +
-			c.gray(` (salle ${exit.to})`)
-	);
-	if (exit.sequence)
-		out.push('  ' + c.brightMagenta(`Séquence ${exit.sequence.join(' → ')} : la réalité se plie.`));
+	const what = exit.kind === 'door' ? `Porte ${exit.plaque}` : exit.kind === 'up' ? 'Escalier ▲' : 'Escalier ▼';
+	out.push('  ' + c.bold(c.brightCyan(what)) + ' → ' + c.bold(clean(target.title)) + c.gray(` (salle ${exit.to})`));
+	if (exit.sequence) out.push('  ' + c.brightMagenta(`Séquence ${exit.sequence.join(' → ')} : la réalité se plie.`));
 	const v =
 		exit.kind === 'door' && exit.plaque != null && !exit.sequence
 			? nextVia(via, exit.plaque, museum.sequences)

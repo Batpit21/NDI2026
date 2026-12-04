@@ -1,18 +1,11 @@
 // HTML visit pages (SPEC 5.3, "Le navigateur reçoit"): the museum without the
 // game, from the same museum.json as the game and the terminal.
-import { html, raw, page } from './html.js';
-import {
-	floorsPage,
-	floorPage,
-	roomPage,
-	mapPage,
-	leaderboardPage,
-	sharkPage
-} from './load.js';
-import { formatTime } from '../text/misc.js';
+import { html, raw, page, type Raw } from './html.ts';
+import { floorsPage, floorPage, roomPage, mapPage, leaderboardPage, sharkPage } from './load.ts';
+import { formatTime } from '../text/misc.ts';
+import type { Pos } from '../text/maze.ts';
 
-/** @param {string} origin */
-export function renderFloorsPage(origin) {
+export function renderFloorsPage(origin: string): string {
 	const d = floorsPage();
 	const body = html`
 <h1>Les étages</h1>
@@ -30,8 +23,7 @@ export function renderFloorsPage(origin) {
 	return page({ title: 'Les étages', origin, body });
 }
 
-/** @param {string} origin @param {string} f */
-export function renderFloorPage(origin, f) {
+export function renderFloorPage(origin: string, f: string): string | null {
 	const d = floorPage(f);
 	if (!d) return null;
 	const body = html`
@@ -51,78 +43,44 @@ ${String(d.id) === '0' ? html`<p class="plaque">Hall d’entrée — le musée c
 	return page({ title: `Étage ${d.id}`, origin, body });
 }
 
-/** @param {string[]} grid @param {{x:number,y:number}} player @param {Array<{x:number,y:number}>} trail @param {string} palette */
-function gridHtml(grid, player, trail, palette) {
-	const walked = new Set(trail.map((p) => `${p.x},${p.y}`));
+/** The room grid as HTML tiles (same legend as curl, SPEC 5.2). */
+function gridHtml(grid: string[], spawn: Pos, palette: string): Raw {
 	const cols = Math.max(...grid.map((r) => [...r].length));
-	/** @param {string} ch @param {number} x @param {number} y */
-	const tile = (ch, x, y) => {
-		if (player.x === x && player.y === y) return html`<span class="tile player" title="toi">@</span>`;
-		const w = walked.has(`${x},${y}`) ? ' walked' : '';
+	const tile = (ch: string, x: number, y: number): Raw => {
+		if (spawn.x === x && spawn.y === y) return html`<span class="tile player" title="entrée">@</span>`;
 		if (ch === '#' || ch === '%') return html`<span class="tile wall"></span>`;
 		if (ch === '^') return html`<span class="tile stairs" title="escalier montant">▲</span>`;
 		if (ch === 'v') return html`<span class="tile stairs" title="escalier descendant">▼</span>`;
 		if (ch === 'X') return html`<span class="tile exit" title="sortie">★</span>`;
 		if (/^[1-9]$/.test(ch)) return html`<span class="tile door" title="porte ${ch}">${ch}</span>`;
-		if (/^[a-f]$/.test(ch)) return html`<span class="tile exhibit${w}" title="objet exposé">◆</span>`;
-		return html`<span class="tile${w}"></span>`;
+		if (/^[a-f]$/.test(ch)) return html`<span class="tile exhibit" title="objet exposé">◆</span>`;
+		return html`<span class="tile"></span>`;
 	};
 	return html`<div class="grid p-${palette}" style="--cols: ${cols}" role="img" aria-label="Plan de la salle">${grid.map(
 		(row, y) => [...row].map((ch, x) => tile(ch, x, y))
 	)}</div>`;
 }
 
-const ROOM_SCRIPT = `
-const keys = { z: 'z', w: 'z', ArrowUp: 'z', q: 'q', a: 'q', ArrowLeft: 'q', s: 's', ArrowDown: 's', d: 'd', ArrowRight: 'd' };
-addEventListener('keydown', (e) => {
-	if (e.target.closest('input, textarea, select') || e.ctrlKey || e.metaKey || e.altKey) return;
-	const m = keys[e.key];
-	const link = m ? document.querySelector('[data-move="' + m + '"]') : e.key === 'Enter' ? document.querySelector('[data-pass]') : null;
-	if (link) { e.preventDefault(); location.href = link.href; }
-});`;
-
-/**
- * @param {string} origin @param {string} f @param {string} n @param {string} moves
- * @param {string|null} from @param {string|null} livre  feedback after a guestbook post
- */
-export async function renderRoomPage(origin, f, n, moves, from, livre) {
-	const d = await roomPage(f, n, moves, from);
+/** `livre`: feedback after a guestbook post ("merci" or an error message). */
+export async function renderRoomPage(origin: string, f: string, n: string, livre: string | null): Promise<string | null> {
+	const d = await roomPage(f, n);
 	if (!d) return null;
-	const e = d.exit;
-	let controls;
-	if (e?.kind === 'exit') controls = html`<p class="event">★ Sortie ! Retour vers 2046.</p>`;
-	else if (e?.href)
-		controls = html`<p class="event">${e.kind === 'door' ? `Porte ${e.plaque}` : e.kind === 'up' ? 'Escalier ▲' : 'Escalier ▼'} → <strong>${e.title}</strong></p>
-		${e.sequence ? html`<p class="seq">Séquence ${e.sequence.join(' → ')} : la réalité se plie.</p>` : ''}
-		<a class="btn" data-pass href="${e.href}">Passer</a>`;
-	else if (e) controls = html`<p class="event muted">Cette porte ne mène nulle part. Pour l’instant.</p>`;
-	else
-		controls = html`<nav class="pad" aria-label="Déplacements">
-			<a class="btn up" data-move="z" href="${d.move.z}" aria-label="Haut (Z)">Z ↑</a>
-			<a class="btn left" data-move="q" href="${d.move.q}" aria-label="Gauche (Q)">Q ←</a>
-			<a class="btn down" data-move="s" href="${d.move.s}" aria-label="Bas (S)">S ↓</a>
-			<a class="btn right" data-move="d" href="${d.move.d}" aria-label="Droite (D)">D →</a>
-		</nav>`;
-	const plural = d.bumps > 1 ? 's' : '';
-
 	const body = html`
 <p class="muted"><a href="/etages">Étages</a> › <a href="/etage/${d.floor.id}">Étage ${d.floor.id} · ${d.floor.label}</a> ›</p>
 <h1>${d.title}</h1>
 <p class="muted">Salle ${d.id}</p>
-<section class="maze" aria-label="Se déplacer dans la salle">
-	${gridHtml(d.grid, d.player, d.trail, d.palette)}
+<section class="maze" aria-label="Plan de la salle">
+	${gridHtml(d.grid, d.spawn, d.palette)}
 	<div class="controls">
-		${controls}
-		<p class="muted small" aria-live="polite">${d.steps} pas${d.bumps ? ` · ${d.bumps} mur${plural} heurté${plural}` : ''}</p>
-		<a class="small" href="${d.reset}">Revenir à l’entrée</a>
-		<p class="muted small">Clavier : ZQSD, WASD ou flèches. Pour jouer vraiment : <a href="/">le jeu</a>.</p>
+		<p class="muted small">@ entrée · ◆ objet · chiffres : portes · ▲▼ escalier · ★ sortie</p>
+		<p class="muted small">Pour parcourir la salle : <a href="/">le jeu</a>.</p>
 	</div>
 </section>
 
 <h2>Objets exposés</h2>
 <div class="exhibits">
 	${d.exhibits.map(
-		(x) => html`<article class="${x.key === d.exhibitKey ? 'here' : ''}">
+		(x) => html`<article>
 		<h3>${x.title} <span class="year">${x.year}</span></h3>
 		<p>${x.text}</p>
 		${x.fact ? html`<p class="fact">↳ ${x.fact}</p>` : ''}
@@ -132,20 +90,21 @@ export async function renderRoomPage(origin, f, n, moves, from, livre) {
 
 <h2 id="livre-dor">Livre d’or</h2>
 ${livre === 'merci' ? html`<p class="ok" role="status">Merci, ton message est dans le livre d’or.</p>` : livre ? html`<p class="err" role="alert">${livre}</p>` : ''}
-${d.guestbook.length
-	? html`<ul class="book">${[...d.guestbook].reverse().map((m) => html`<li><strong>${m.pseudo}</strong> <span>${m.message}</span></li>`)}</ul>`
-	: html`<p class="muted">Personne n’a encore signé.</p>`}
+${
+	d.guestbook.length
+		? html`<ul class="book">${[...d.guestbook].reverse().map((m) => html`<li><strong>${m.pseudo}</strong> <span>${m.message}</span></li>`)}</ul>`
+		: html`<p class="muted">Personne n’a encore signé.</p>`
+}
 <form method="POST" action="${d.path}/livre-dor">
 	<label>Pseudo <input name="pseudo" required minlength="3" maxlength="16" pattern="[A-Za-z0-9_\\-]+" autocomplete="nickname"></label>
 	<label>Message <input name="message" required maxlength="140"></label>
 	<button class="btn">Signer</button>
 </form>
 <p class="muted small">Depuis un terminal : <code>curl -sL -d "pseudo=toi&amp;message=bravo" ${origin}${d.path}/livre-dor</code></p>`;
-	return page({ title: d.title, origin, body, script: ROOM_SCRIPT });
+	return page({ title: d.title, origin, body });
 }
 
-/** @param {string} origin */
-export function renderMapPage(origin) {
+export function renderMapPage(origin: string): string {
 	const d = mapPage();
 	const body = html`
 <h1>Plan du musée</h1>
@@ -156,7 +115,10 @@ export function renderMapPage(origin) {
 		(f) => html`<section class="bfloor" aria-label="Étage ${f.id}">
 		<a class="label" href="/etage/${f.id}"><span class="num">${f.id}</span> ${f.label}</a>
 		<div class="brooms">${f.rooms.map(
-			(r) => html`<a class="broom" href="${r.path}"><span class="id">${r.id}</span>${r.title ?? '…'} ${r.exit ? raw('<span class="mark">★</span>') : r.stairs ? raw('<span class="mark">↕</span>') : ''}</a>`
+			(r) =>
+				html`<a class="broom" href="${r.path}"><span class="id">${r.id}</span>${r.title ?? '…'} ${
+					r.exit ? raw('<span class="mark">★</span>') : r.stairs ? raw('<span class="mark">↕</span>') : ''
+				}</a>`
 		)}</div>
 	</section>`
 	)}
@@ -165,8 +127,7 @@ export function renderMapPage(origin) {
 	return page({ title: 'Plan', origin, body });
 }
 
-/** @param {string} origin @param {string} by */
-export async function renderLeaderboardPage(origin, by) {
+export async function renderLeaderboardPage(origin: string, by: string): Promise<string> {
 	const d = await leaderboardPage(by);
 	const tabs = [
 		['score', 'Score'],
@@ -178,16 +139,18 @@ export async function renderLeaderboardPage(origin, by) {
 <nav class="tabs" aria-label="Classements">${tabs.map(
 		([b, label]) => html`<a href="?by=${b}" ${d.by === b ? raw('aria-current="page"') : ''}>${label}</a>`
 	)}</nav>
-${d.entries.length
-	? html`<table><thead><tr><th>#</th><th>Pseudo</th><th>Score</th><th>Temps</th><th>Portes</th></tr></thead><tbody>${d.entries.map(
-			(e, i) => html`<tr><td>${i + 1}</td><td>${e.pseudo}${e.foundArchive ? ' ◆' : ''}</td><td>${e.score}</td><td>${formatTime(e.timeMs)}</td><td>${e.doors}</td></tr>`
-		)}</tbody></table>`
-	: html`<p class="muted">Personne encore. La première place t’attend : <a href="/">jouer</a>.</p>`}`;
+${
+	d.entries.length
+		? html`<table><thead><tr><th>#</th><th>Pseudo</th><th>Score</th><th>Temps</th><th>Portes</th></tr></thead><tbody>${d.entries.map(
+				(e, i) =>
+					html`<tr><td>${i + 1}</td><td>${e.pseudo}${e.foundArchive ? ' ◆' : ''}</td><td>${e.score}</td><td>${formatTime(e.timeMs)}</td><td>${e.doors}</td></tr>`
+			)}</tbody></table>`
+		: html`<p class="muted">Personne encore. La première place t’attend : <a href="/">jouer</a>.</p>`
+}`;
 	return page({ title: 'Classement', origin, body });
 }
 
-/** @param {string} origin */
-export function renderSharkPage(origin) {
+export function renderSharkPage(origin: string): string {
 	const d = sharkPage();
 	const body = html`
 <h1>Le requin-marteau</h1>
@@ -197,28 +160,27 @@ export function renderSharkPage(origin) {
 	return page({ title: 'Le requin', origin, body });
 }
 
-/** @param {string} origin */
-export function renderHelpPage(origin) {
+export function renderHelpPage(origin: string): string {
 	const body = html`
 <h1>Aide</h1>
 <h2>Jouer</h2>
 <p><a href="/">Lance le jeu</a> : atteins la salle de sortie de l’étage 4 avant la fin du compte à rebours.
 Déplace-toi avec les flèches, WASD ou ZQSD ; Espace pour tirer ; E ou Entrée pour ouvrir un objet ou prendre l’escalier ; Échap pour la pause.</p>
 <h2>Visiter sans jouer</h2>
-<p>Parcours les <a href="/etages">étages</a> et le <a href="/carte">plan</a>. Dans une salle, déplace-toi avec les boutons Z Q S D ou le clavier : chaque pas s’ajoute à l’adresse.</p>
+<p>Parcours les <a href="/etages">étages</a> et le <a href="/carte">plan</a> : chaque salle montre son plan, ses objets exposés et son livre d’or.</p>
 <h2>Depuis un terminal</h2>
 <ul>
-	<li><code>curl -sL ${origin}</code> l’accueil</li>
+	<li><code>curl -sL ${origin}</code> l’accueil : le générique, puis la porte (Ctrl-C pour partir)</li>
+	<li><code>curl -sL ${origin}/aide</code> toutes les commandes</li>
 	<li><code>curl -sL ${origin}/etage/1/salle/2</code> une salle</li>
 	<li><code>curl -sL ${origin}/etage/1/salle/2/sddd</code> s’y déplacer (z q s d)</li>
 	<li><code>curl -sL -d "pseudo=toi&amp;message=bravo" ${origin}/etage/1/salle/2/livre-dor</code> signer le livre d’or</li>
-	<li><code>curl -sL ${origin}/aide</code> toutes les commandes</li>
+	<li><code>curl -sL '${origin}/?no_colors'</code> sans couleurs ni animation</li>
 </ul>`;
 	return page({ title: 'Aide', origin, body });
 }
 
-/** @param {string} origin @param {string} path */
-export function renderNotFoundPage(origin, path) {
+export function renderNotFoundPage(origin: string, path: string): string {
 	const body = html`<h1>404</h1><p>Ce souvenir n’existe pas. Ou plus : <code>${path}</code></p><p><a href="/etages">Les étages</a></p>`;
 	return page({ title: '404', origin, body });
 }

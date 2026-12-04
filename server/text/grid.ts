@@ -1,30 +1,30 @@
 // Draws a room grid (SPEC 5.2) for the terminal. Each tile is two columns
 // wide so the room keeps its proportions (38 tiles -> 76 columns).
+import type { Paint, Palette, Style } from './ansi.ts';
+import type { Room } from './data.ts';
+import type { Ctx } from './layout.ts';
+import type { Pos } from './maze.ts';
 
-const WALL_COLOR = /** @type {Record<string, string>} */ ({
+const WALL_COLOR: Record<string, Style> = {
 	hall: 'white',
 	floor1: 'cyan',
 	floor2: 'green',
 	floor3: 'blue',
 	floor4: 'magenta',
 	retro16: 'gray'
-});
+};
 
-/**
- * @param {import('./layout.js').Ctx} ctx
- * @param {import('./data.js').Room} room
- * @param {{ player?: {x:number,y:number} | null, trail?: Array<{x:number,y:number}> }} [opts]
- * @returns {string[]}
- */
-export function renderGrid(ctx, room, opts = {}) {
+export function renderGrid(
+	ctx: Ctx,
+	room: Room,
+	opts: { player?: Pos | null; trail?: Pos[] } = {}
+): string[] {
 	const { c } = ctx;
-	const wall = /** @type {(s: string) => string} */ (
-		c[/** @type {keyof typeof c} */ (WALL_COLOR[room.theme?.palette ?? 'hall'] ?? 'white')]
-	);
+	const wall = c[WALL_COLOR[room.theme?.palette ?? 'hall'] ?? 'white'];
 	const trail = new Set((opts.trail ?? []).map((p) => `${p.x},${p.y}`));
 	const p = opts.player;
 
-	return room.grid.map((/** @type {string} */ row, /** @type {number} */ y) => {
+	return room.grid.map((row, y) => {
 		let line = '  ';
 		[...row].forEach((ch, x) => {
 			if (p && p.x === x && p.y === y) line += c.bold(c.brightMagenta('@ '));
@@ -34,13 +34,7 @@ export function renderGrid(ctx, room, opts = {}) {
 	});
 }
 
-/**
- * @param {ReturnType<typeof import('./ansi.js').palette>} c
- * @param {(s: string) => string} wall
- * @param {string} ch
- * @param {boolean} walked
- */
-function tile(c, wall, ch, walked) {
+function tile(c: Palette, wall: Paint, ch: string, walked: boolean): string {
 	switch (ch) {
 		case '#':
 		case '%': // destructible looks exactly like a wall in curl
@@ -63,7 +57,7 @@ function tile(c, wall, ch, walked) {
 }
 
 /** Legend line under the grid. */
-export function legend(/** @type {import('./layout.js').Ctx} */ ctx) {
+export function legend(ctx: Ctx): string {
 	const { c } = ctx;
 	return (
 		'  ' +

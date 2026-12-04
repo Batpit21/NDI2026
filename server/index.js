@@ -6,10 +6,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
-import { isTerminal, handleTerminal } from './text/terminal.js';
-import { MOVE_RE } from './text/maze.js';
-import { store } from './views/load.js';
-import { loadMuseum, getRoom, roomPath } from './text/data.js';
+import { isTerminal, handleTerminal } from './text/terminal.ts';
+import { store } from './views/load.ts';
+import { loadMuseum, getRoom, roomPath } from './text/data.ts';
 import {
 	renderFloorsPage,
 	renderFloorPage,
@@ -19,7 +18,7 @@ import {
 	renderSharkPage,
 	renderHelpPage,
 	renderNotFoundPage
-} from './views/pages.js';
+} from './views/pages.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, '..');
@@ -62,7 +61,10 @@ async function send(/** @type {Response} */ r, /** @type {express.Response} */ r
 	r.headers.forEach((v, k) => res.set(k, v));
 	if (!r.body) return res.end();
 	res.flushHeaders();
-	Readable.fromWeb(/** @type {any} */ (r.body)).pipe(res);
+	const body = Readable.fromWeb(/** @type {any} */ (r.body));
+	// Long streams (the home door glows until Ctrl-C): stop when the client leaves.
+	res.on('close', () => body.destroy());
+	body.pipe(res);
 }
 
 // Terminals: curl, wget, httpie, xh, or no text/html in Accept, or ?format=text.
@@ -89,13 +91,16 @@ app.get('/etage/:f', (req, res, next) => {
 	if (out) res.send(out);
 	else next();
 });
-app.get('/etage/:f/salle/:n{/:moves}', async (req, res, next) => {
-	const moves = (req.params.moves ?? '').toLowerCase();
-	if (moves && !MOVE_RE.test(moves)) return next();
-	const q = (/** @type {string} */ k) => (typeof req.query[k] === 'string' ? req.query[k] : null);
-	const out = await renderRoomPage(origin(req), req.params.f, req.params.n, moves, q('from'), q('livre'));
+app.get('/etage/:f/salle/:n', async (req, res, next) => {
+	const livre = typeof req.query.livre === 'string' ? req.query.livre : null;
+	const out = await renderRoomPage(origin(req), req.params.f, req.params.n, livre);
 	if (out) res.send(out);
 	else next();
+});
+// zqsd moves are for curl only: a browser lands on the room itself.
+app.get('/etage/:f/salle/:n/:moves', (req, res, next) => {
+	if (!/^[zqsd]+$/i.test(req.params.moves)) return next();
+	res.redirect(302, `/etage/${req.params.f}/salle/${req.params.n}`);
 });
 app.post('/etage/:f/salle/:n/livre-dor', async (req, res, next) => {
 	const room = getRoom(loadMuseum(), req.params.f, req.params.n);

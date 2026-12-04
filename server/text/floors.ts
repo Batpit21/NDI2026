@@ -1,18 +1,17 @@
-import { clean, pad, truncate } from './ansi.js';
-import { screen, title } from './layout.js';
-import { allFloors, getFloor, roomCount, visibleFloors, roomPath } from './data.js';
+import { clean, pad, truncate } from './ansi.ts';
+import { screen, title, type Command, type Ctx } from './layout.ts';
+import { allFloors, getFloor, hasExit, roomCount, visibleFloors, roomPath } from './data.ts';
 
 /** /etages: table of the 5 visible floors; footer says 17 rooms (A4). */
-export function renderFloors(/** @type {import('./layout.js').Ctx} */ ctx) {
+export function renderFloors(ctx: Ctx): string {
 	const { c, museum } = ctx;
-	const floors = visibleFloors(museum);
 	const body = [
 		...title(ctx, 'Les étages'),
 		'',
 		'  ' + c.gray(pad('Étage', 7) + pad('Années', 12) + pad('Salles', 8) + 'Adresse'),
 		'  ' + c.gray('─'.repeat(60))
 	];
-	for (const f of floors) {
+	for (const f of visibleFloors(museum)) {
 		body.push(
 			'  ' +
 				c.bold(pad(String(f.id), 7)) +
@@ -35,22 +34,18 @@ export function renderFloors(/** @type {import('./layout.js').Ctx} */ ctx) {
 }
 
 /** /etage/:f: floor card + its rooms. Works for hidden floors too (a secret, not a lock). */
-export function renderFloor(/** @type {import('./layout.js').Ctx} */ ctx, /** @type {string} */ f) {
+export function renderFloor(ctx: Ctx, f: string): string | null {
 	const { c, museum } = ctx;
 	const floor = getFloor(museum, f);
 	if (!floor) return null;
-	const tint = floor.hidden ? c.gray : (/** @type {string} */ s) => s;
+	const tint = floor.hidden ? c.gray : (s: string) => s;
+	const n = floor.rooms.length;
 	const body = [
 		...title(ctx, `Étage ${floor.id} — ${clean(floor.label)}`),
 		'',
-		tint(
-			'  ' +
-				c.gray(`${floor.rooms.length} salle${floor.rooms.length > 1 ? 's' : ''}`) +
-				(floor.hidden ? c.gray(' · archive non répertoriée') : '')
-		)
+		tint('  ' + c.gray(`${n} salle${n > 1 ? 's' : ''}`) + (floor.hidden ? c.gray(' · archive non répertoriée') : ''))
 	];
-	/** @type {Array<[string, string]>} */
-	const next = [];
+	const next: Command[] = [];
 	for (const id of floor.rooms) {
 		const room = museum.rooms?.[id];
 		body.push('');
@@ -59,33 +54,16 @@ export function renderFloor(/** @type {import('./layout.js').Ctx} */ ctx, /** @t
 			continue;
 		}
 		const ex = Object.values(room.exhibits ?? {});
-		const marks = [
-			room.stairs?.up ? '▲' : '',
-			room.stairs?.down ? '▼' : '',
-			room.grid?.some((/** @type {string} */ r) => r.includes('X')) ? '★' : ''
-		].join('');
+		const marks = [room.stairs?.up ? '▲' : '', room.stairs?.down ? '▼' : '', hasExit(room) ? '★' : ''].join('');
 		body.push(
-			tint(
-				'  ' +
-					c.yellow('◆ ') +
-					c.bold(pad(id, 6)) +
-					truncate(clean(room.title), 50) +
-					' ' +
-					c.brightGreen(marks)
-			)
+			tint('  ' + c.yellow('◆ ') + c.bold(pad(id, 6)) + truncate(clean(room.title), 50) + ' ' + c.brightGreen(marks))
 		);
 		body.push(
-			tint(
-				'        ' +
-					c.gray(
-						truncate(ex.map((e) => `${clean(e.title)} (${clean(e.year)})`).join(' · ') || '—', 70)
-					)
-			)
+			tint('        ' + c.gray(truncate(ex.map((e) => `${clean(e.title)} (${clean(e.year)})`).join(' · ') || '—', 70)))
 		);
 		next.push([roomPath(id), `Salle ${id}`]);
 	}
-	if (String(floor.id) === '0')
-		body.push('', '  ' + c.gray('Le hall : départ, classement, ascenseur.'));
+	if (String(floor.id) === '0') body.push('', '  ' + c.gray('Le hall : départ, classement, ascenseur.'));
 	next.push(['/etages', 'Tous les étages']);
 	return screen(ctx, { subtitle: `étage ${floor.id}`, body, next });
 }
