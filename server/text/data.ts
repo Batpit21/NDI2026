@@ -57,6 +57,16 @@ export interface GuestbookEntry {
 	message: string;
 	at?: number;
 }
+/** What the screens need from P1's store (server/store.js). */
+export interface Store {
+	getGuestbook(roomId: string, limit?: number): GuestbookEntry[] | Promise<GuestbookEntry[]>;
+	addGuestbook(
+		roomId: string,
+		input: { pseudo?: unknown; message?: unknown }
+	): Promise<{ ok: boolean; error?: string }>;
+	/** top 10, by score | time | doors */
+	getLeaderboard(by: string): ScoreEntry[] | Promise<ScoreEntry[]>;
+}
 export interface ScoreEntry {
 	pseudo: string;
 	score: number;

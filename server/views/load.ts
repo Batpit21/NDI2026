@@ -12,12 +12,13 @@ import {
 	type Museum
 } from '../text/data.ts';
 import { spawnOf } from '../text/maze.ts';
-import { stubStore, type Store } from '../text/store-stub.ts';
+import { store as p1Store } from '../store.js';
+import type { Store } from '../text/data.ts';
 import { TIPS, SHARK } from '../text/misc.ts';
 import { PITCH } from '../text/pitch.ts';
 
-// TODO(P1): swap for the real store (same interface).
-export const store: Store = stubStore;
+// P1's persistent store (server/store.js).
+export const store: Store = p1Store;
 
 export interface RoomSummary {
 	id: string;

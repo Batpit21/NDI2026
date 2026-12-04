@@ -11,7 +11,9 @@
 		"erasableSyntaxOnly": true,
 		"verbatimModuleSyntax": true,
 		"resolveJsonModule": true,
-		"skipLibCheck": true
+		"skipLibCheck": true,
+		"allowJs": true,
+		"checkJs": false
 	},
 	"include": ["text", "views", "../scripts"]
 }

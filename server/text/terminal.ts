@@ -2,7 +2,7 @@
 // returns a text/plain web Response, or null to let the server go on
 // (static files, /api). Framework-free: server/index.js adapts it to Express.
 import { makeCtx, type Ctx } from './layout.ts';
-import { loadMuseum, getRoom } from './data.ts';
+import { loadMuseum, getRoom, type Store } from './data.ts';
 import { renderHome, homeStream } from './home.ts';
 import { renderFloors, renderFloor } from './floors.ts';
 import { renderRoom } from './room.ts';
@@ -10,7 +10,6 @@ import { renderMap } from './map.ts';
 import { renderHelp, renderLeaderboard, renderShark, renderGuestbookResult, renderNotFound } from './misc.ts';
 import { renderIntro } from './intro.ts';
 import { MOVE_RE, parseTrail } from './maze.ts';
-import { stubStore, type Store } from './store-stub.ts';
 
 /** SPEC 5.3 terminal detection. */
 export function isTerminal({ userAgent: ua = '', accept = '' }: { userAgent?: string; accept?: string }, url: URL): boolean {
@@ -31,13 +30,13 @@ export async function handleTerminal({
 	method,
 	url,
 	form = {},
-	store = stubStore
+	store
 }: {
 	method: string;
 	url: URL;
 	/** the already parsed POST body (urlencoded or JSON) */
 	form?: { pseudo?: unknown; message?: unknown };
-	store?: Store;
+	store: Store;
 }): Promise<Response | null> {
 	const path = url.pathname.replace(/\/+$/, '') || '/';
 	if (path.startsWith('/api')) return null;
