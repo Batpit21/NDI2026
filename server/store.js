@@ -1,5 +1,5 @@
 // Persistent store for scores and guestbooks (SPEC 4: one JSON file on disk,
-// no database). Same interface as server/text/store-stub.js, plus addScore:
+// no database). Same interface as `Store` in server/text/data.ts, plus addScore:
 //   getGuestbook(roomId, limit) -> [{ pseudo, message, at }]   (oldest first)
 //   addGuestbook(roomId, { pseudo, message }) -> { ok, error?, entry? }
 //   getLeaderboard(by) -> top 10 [{ pseudo, score, timeMs, doors, foundArchive }]
@@ -21,8 +21,8 @@ export const LEADERBOARD_SIZE = 10;
 export const LEADERBOARDS = /** @type {const} */ (['score', 'time', 'doors']);
 
 /**
- * @typedef {import('./text/data.js').GuestbookEntry & { at: number }} StoredMessage
- * @typedef {import('./text/data.js').ScoreEntry & { clicks: number, floorsVisited: number, at: number }} StoredScore
+ * @typedef {import('./text/data.ts').GuestbookEntry & { at: number }} StoredMessage
+ * @typedef {import('./text/data.ts').ScoreEntry & { clicks: number, floorsVisited: number, at: number }} StoredScore
  * @typedef {{ version: 1, scores: StoredScore[], guestbooks: Record<string, StoredMessage[]> }} State
  */
 

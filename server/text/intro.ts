@@ -1,44 +1,44 @@
-// /intro: an 8-second animation streamed to the terminal, then it stops.
-import { pad, WIDTH } from './ansi.js';
-import { PITCH } from './home.js';
+// The intro: a short animation (shark crossing, memory draining, pitch).
+// Every animation must end well before `curl --max-time 10`.
+// Played before the door on the home screen.
+import { pad, WIDTH } from './ansi.ts';
+import type { Ctx } from './layout.ts';
+import { PITCH } from './pitch.ts';
 
-export const INTRO_MS = 8000;
 const FRAMES = 16;
+
+export interface Intro {
+	frames: string[];
+	delayMs: number;
+	/** escape codes sent before each frame ("" without colours) */
+	clear: string;
+}
 
 /**
  * Frames of the intro, each the same height so they overwrite each other.
- * @param {import('./layout.js').Ctx} ctx
- * @returns {{ frames: string[], delayMs: number, clear: string }}
+ * `durationMs` is the whole animation.
  */
-export function renderIntro(ctx) {
+export function renderIntro(ctx: Ctx, { durationMs }: { durationMs: number }): Intro {
 	const { c, color } = ctx;
 	const inner = WIDTH - 6;
-	/** @type {string[]} */
-	const frames = [];
+	const frames: string[] = [];
 	for (let i = 0; i < FRAMES; i++) {
 		const t = i / (FRAMES - 1); // 0 -> 1
 		const year = Math.round(2046 - 20 * t);
 		const memory = Math.round(100 * (1 - t * 0.9));
 		const x = Math.round(t * (inner - 12));
 		const glitch = i >= FRAMES - 4;
-		const wave = '~'
-			.repeat(inner)
-			.split('')
-			.map((ch, k) => ((k + i) % 6 === 0 ? '≈' : ch))
-			.join('');
+		const wave = [...'~'.repeat(inner)].map((ch, k) => ((k + i) % 6 === 0 ? '≈' : ch)).join('');
 		const shark = ' '.repeat(x) + '(o)=====(o)>';
-		const bar = '█'.repeat(Math.round(memory / 5)) + '░'.repeat(20 - Math.round(memory / 5));
+		const filled = Math.round(memory / 5);
+		const bar = '█'.repeat(filled) + '░'.repeat(20 - filled);
 		const lines = [
 			'',
 			'   ' + c.bold(c.brightCyan('MUSÉE DES SOUVENIRS DU FUTUR')),
 			'',
 			'   ' +
 				c.gray('Année ') +
-				c.bold(
-					glitch && i % 2
-						? c.brightRed(String(year).replace(/\d$/, '?'))
-						: c.brightWhite(String(year))
-				) +
+				c.bold(glitch && i % 2 ? c.brightRed(String(year).replace(/\d$/, '?')) : c.brightWhite(String(year))) +
 				c.gray('   mémoire ') +
 				(memory < 30 ? c.brightRed(bar) : c.cyan(bar)) +
 				c.gray(` ${pad(String(memory), 3, 'right')} %`),
@@ -54,17 +54,11 @@ export function renderIntro(ctx) {
 		];
 		frames.push(lines.map((l) => l.replace(/\s+$/, '')).join('\n'));
 	}
-	const end = [
-		'',
-		'   ' + c.bold('Entre :') + ' ' + c.brightGreen(`curl -sL ${ctx.base}/`),
-		''
-	].join('\n');
 
 	if (!color) {
 		// No escape codes at all: just a few frames one after the other.
-		const few = [frames[0], frames[5], frames[10], frames[FRAMES - 1] + end];
-		return { frames: few, delayMs: INTRO_MS / few.length, clear: '' };
+		const few = [frames[0], frames[5], frames[10], frames[FRAMES - 1]];
+		return { frames: few, delayMs: durationMs / few.length, clear: '' };
 	}
-	frames[FRAMES - 1] += end;
-	return { frames, delayMs: INTRO_MS / FRAMES, clear: '\x1b[2J\x1b[H' };
+	return { frames, delayMs: durationMs / FRAMES, clear: '\x1b[2J\x1b[H' };
 }

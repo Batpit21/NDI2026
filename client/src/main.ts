@@ -4,7 +4,7 @@ import { Resources } from './game/resources';
 import { Mascot } from './mascot/mascot';
 import { Exhibit } from './game/exhibit';
 
-export const mascot = new Mascot();
+export const mascot = Mascot.getInstance();
 mascot.messageOpen('bienvenue');
 
 const engine = new ex.Engine({

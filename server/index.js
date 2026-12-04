@@ -6,12 +6,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
-import { isTerminal, handleTerminal } from './text/terminal.js';
-import { MOVE_RE } from './text/maze.js';
+import { isTerminal, handleTerminal } from './text/terminal.ts';
 import { store } from './store.js';
 import { createApi } from './api.js';
 import { rateLimit } from './rate-limit.js';
-import { loadMuseum, getRoom, roomPath } from './text/data.js';
+import { loadMuseum, getRoom, roomPath } from './text/data.ts';
 import {
 	renderFloorsPage,
 	renderFloorPage,
@@ -21,7 +20,7 @@ import {
 	renderSharkPage,
 	renderHelpPage,
 	renderNotFoundPage
-} from './views/pages.js';
+} from './views/pages.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, '..');
@@ -31,7 +30,9 @@ const PORT = Number(process.env.PORT ?? 3000);
 
 const app = express();
 app.disable('x-powered-by');
-app.set('trust proxy', true);
+// One proxy in front (Caddy): trust only its X-Forwarded-For hop, so a client
+// cannot fake its IP to dodge the rate limit.
+app.set('trust proxy', 1);
 
 // Every response, HTML or text (SPEC 5.3, anomaly A2).
 app.use((_req, res, next) => {
@@ -68,7 +69,10 @@ async function send(/** @type {Response} */ r, /** @type {express.Response} */ r
 	r.headers.forEach((v, k) => res.set(k, v));
 	if (!r.body) return res.end();
 	res.flushHeaders();
-	Readable.fromWeb(/** @type {any} */ (r.body)).pipe(res);
+	const body = Readable.fromWeb(/** @type {any} */ (r.body));
+	// Long streams (the home door glows until Ctrl-C): stop when the client leaves.
+	res.on('close', () => body.destroy());
+	body.pipe(res);
 }
 
 // Terminals: curl, wget, httpie, xh, or no text/html in Accept, or ?format=text.
@@ -82,7 +86,6 @@ app.use(async (req, res, next) => {
 
 // Visit pages (browsers).
 app.get('/visite.css', (_req, res) => res.sendFile(path.join(here, 'views/visite.css')));
-app.get('/intro', (_req, res) => res.redirect(302, '/'));
 app.get('/aide', (req, res) => res.send(renderHelpPage(origin(req))));
 app.get('/etages', (req, res) => res.send(renderFloorsPage(origin(req))));
 app.get('/carte', (req, res) => res.send(renderMapPage(origin(req))));
@@ -95,13 +98,16 @@ app.get('/etage/:f', (req, res, next) => {
 	if (out) res.send(out);
 	else next();
 });
-app.get('/etage/:f/salle/:n{/:moves}', async (req, res, next) => {
-	const moves = (req.params.moves ?? '').toLowerCase();
-	if (moves && !MOVE_RE.test(moves)) return next();
-	const q = (/** @type {string} */ k) => (typeof req.query[k] === 'string' ? req.query[k] : null);
-	const out = await renderRoomPage(origin(req), req.params.f, req.params.n, moves, q('from'), q('livre'));
+app.get('/etage/:f/salle/:n', async (req, res, next) => {
+	const livre = typeof req.query.livre === 'string' ? req.query.livre : null;
+	const out = await renderRoomPage(origin(req), req.params.f, req.params.n, livre);
 	if (out) res.send(out);
 	else next();
+});
+// zqsd moves are for curl only: a browser lands on the room itself.
+app.get('/etage/:f/salle/:n/:moves', (req, res, next) => {
+	if (!/^[zqsd]+$/i.test(req.params.moves)) return next();
+	res.redirect(302, `/etage/${req.params.f}/salle/${req.params.n}`);
 });
 app.post('/etage/:f/salle/:n/livre-dor', async (req, res, next) => {
 	const room = getRoom(loadMuseum(), req.params.f, req.params.n);
@@ -124,14 +130,20 @@ if (isProd) {
 		res.type('html').send('<p>Le jeu n’est pas encore construit : <code>npm run build</code>. En attendant : <a href="/etages">la visite</a>.</p>');
 	});
 } else if (vite) {
-	app.get('/', async (req, res, next) => {
+	/** Serves an HTML file of client/ through Vite. */
+	const page = (/** @type {string} */ file) => async (/** @type {express.Request} */ req, /** @type {express.Response} */ res, /** @type {express.NextFunction} */ next) => {
 		try {
-			const html = fs.readFileSync(path.join(ROOT, 'client/index.html'), 'utf8');
+			const html = fs.readFileSync(path.join(ROOT, 'client', file), 'utf8');
 			res.type('html').send(await vite.transformIndexHtml(req.originalUrl, html));
 		} catch (err) {
 			next(err);
 		}
-	});
+	};
+	app.get('/', page('index.html'));
+	// Dev-only test pages.
+	app.get('/test/mascot', page('mascot-test.html'));
+	app.get('/test/mascot-events', page('mascot-events-test.html'));
+	app.get('/test/mascot-animation', page('mascot-test-animation.html'));
 }
 
 app.use((req, res) => res.status(404).send(renderNotFoundPage(origin(req), req.path)));

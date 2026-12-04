@@ -1,6 +1,6 @@
 // JSON API for the web client (SPEC 5.3). Mounted at /api by server/index.js.
 import express from 'express';
-import { loadMuseum, getRoom, visibleFloors } from './text/data.js';
+import { loadMuseum, getRoom, visibleFloors } from './text/data.ts';
 import { LEADERBOARDS } from './store.js';
 
 /**

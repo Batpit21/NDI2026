@@ -1,7 +1,7 @@
 // Input checks for everything visitors can send (SPEC 5.3): pseudo, guestbook
 // message, score. Control characters (\x1b first) are stripped before anything
 // is stored, so nobody can inject ANSI codes into the jury's terminal.
-import { clean } from './text/ansi.js';
+import { clean } from './text/ansi.ts';
 
 export const PSEUDO_RE = /^[A-Za-z0-9_-]{3,16}$/;
 export const MESSAGE_MAX = 140;
