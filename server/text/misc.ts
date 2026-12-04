@@ -4,6 +4,9 @@ import { screen, title, commandLines, type Ctx } from './layout.ts';
 import { guestbookLine } from './room.ts';
 import { roomPath, type GuestbookEntry, type RoomWithId, type ScoreEntry } from './data.ts';
 import { PITCH } from './pitch.ts';
+import { SHARK, SHARK_CAPTION, paintShark } from './shark.ts';
+
+export { SHARK };
 
 /** /aide: everything the home screen does not say. */
 export function renderHelp(ctx: Ctx): string {
@@ -104,22 +107,6 @@ export function formatTime(ms: number | undefined): string {
 	return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-// Placeholder until P7 delivers the 12-line ASCII shark.
-export const SHARK = [
-	'   (o)==========(o)',
-	'     \\____    ____/',
-	'          |  |',
-	'         /|  |\\',
-	'        / |  | \\',
-	'       /__|  |__\\',
-	'          |  |',
-	'          |  |',
-	'           \\/',
-	'           /\\',
-	'          /  \\',
-	'   Marto · gardien depuis 2046'
-];
-
 export const TIPS = [
 	'Les murs fissurés se cassent d’un tir. Les murs porteurs te coûtent 3 s.',
 	'Toutes les portes se ressemblent. Leur effet, lui, change avec le temps.',
@@ -135,7 +122,8 @@ export function renderShark(ctx: Ctx, tipIndex = Math.floor(Math.random() * TIPS
 	const { c } = ctx;
 	const body = [
 		'',
-		...SHARK.map((l, i) => '  ' + (i === SHARK.length - 1 ? c.gray(l) : c.brightCyan(l))),
+		...SHARK.map((l) => '  ' + paintShark(c, l)),
+		'  ' + c.gray(SHARK_CAPTION),
 		'',
 		...wrap(TIPS[tipIndex % TIPS.length], WIDTH - 13).map((l, i) => '  ' + (i ? ' '.repeat(9) : c.bold('Astuce : ')) + l)
 	];
