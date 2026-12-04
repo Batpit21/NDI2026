@@ -14,7 +14,8 @@ import {
 import { spawnOf } from '../text/maze.ts';
 import { store as p1Store } from '../store.js';
 import type { Store } from '../text/data.ts';
-import { TIPS, SHARK } from '../text/misc.ts';
+import { TIPS } from '../text/misc.ts';
+import { SHARK, SHARK_CAPTION } from '../text/shark.ts';
 import { PITCH } from '../text/pitch.ts';
 
 // P1's persistent store (server/store.js).
@@ -97,5 +98,5 @@ export async function leaderboardPage(by: string) {
 }
 
 export function sharkPage() {
-	return { shark: SHARK, tip: TIPS[Math.floor(Math.random() * TIPS.length)] };
+	return { shark: [...SHARK, '', SHARK_CAPTION], tip: TIPS[Math.floor(Math.random() * TIPS.length)] };
 }
