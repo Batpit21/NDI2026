@@ -41,6 +41,6 @@ export class DirtGrid {
     }
 
     digTile(tileX: number, tileY: number) {
-        this.foreground.getTile(tileX, tileY).clearGraphics();
+        this.foreground.getTile(tileX, tileY)?.clearGraphics();
     }
 }

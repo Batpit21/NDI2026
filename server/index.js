@@ -1,5 +1,5 @@
 // Minimal Express server (SPEC 4): terminals get the text screens, browsers get
-// the game (Parcel/Vite build in dist/) or the visit pages. P1 owns this file
+// the game (Excalibur, built by Vite into client/dist/) or the visit pages. P1 owns this file
 // and the /api routes; P2 wired it up so the terminal side can be tried.
 import express from 'express';
 import fs from 'node:fs';
@@ -22,7 +22,9 @@ import {
 } from './views/pages.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const DIST = path.resolve(here, '../dist');
+const ROOT = path.resolve(here, '..');
+const DIST = path.join(ROOT, 'client/dist');
+const isProd = process.env.NODE_ENV === 'production' || process.argv.includes('--prod');
 const PORT = Number(process.env.PORT ?? 3000);
 
 const app = express();
@@ -35,6 +37,19 @@ app.use((_req, res, next) => {
 	next();
 });
 app.use(express.urlencoded({ extended: false, limit: '4kb' }), express.json({ limit: '4kb' }));
+
+// Dev only: Vite's own paths (/@vite/client, /src/*.ts, deps) go before the
+// terminal check, because browsers fetch scripts with Accept: */*, which
+// isTerminal would treat as curl. appType 'custom': Vite serves no HTML itself.
+const vite = isProd
+	? null
+	: await (await import('vite')).createServer({
+			configFile: path.join(ROOT, 'vite.config.js'),
+			root: path.join(ROOT, 'client'),
+			server: { middlewareMode: true },
+			appType: 'custom'
+		});
+if (vite) app.use(vite.middlewares);
 
 /** @param {express.Request} req */
 const origin = (req) => `${req.protocol}://${req.get('host')}`;
@@ -91,15 +106,33 @@ app.post('/etage/:f/salle/:n/livre-dor', async (req, res, next) => {
 	res.redirect(303, `${roomPath(room.id)}?livre=${q}#livre-dor`);
 });
 
-// TODO(P1): /api routes (SPEC 5.3).
+// JSON API (SPEC 5.3).
+const api = express.Router();
+api.get('/health', (_req, res) => res.json({ ok: true }));
+// TODO(P1): the other /api routes.
+app.use('/api', api);
 
-// The game: whatever the front-end build put in dist/.
-app.use(express.static(DIST));
-app.get('/', (req, res) => {
-	if (fs.existsSync(path.join(DIST, 'index.html'))) return res.sendFile(path.join(DIST, 'index.html'));
-	res.type('html').send('<p>Le jeu n’est pas encore construit : <code>npm run build</code>. En attendant : <a href="/etages">la visite</a>.</p>');
-});
+// The game (Excalibur). Dev (npm run dev): Vite runs inside Express (hot reload,
+// TypeScript). Prod (npm start): the Vite build in client/dist/.
+if (isProd) {
+	app.use(express.static(DIST, { index: false }));
+	app.get('/', (_req, res) => {
+		if (fs.existsSync(path.join(DIST, 'index.html'))) return res.sendFile(path.join(DIST, 'index.html'));
+		res.type('html').send('<p>Le jeu n’est pas encore construit : <code>npm run build</code>. En attendant : <a href="/etages">la visite</a>.</p>');
+	});
+} else if (vite) {
+	app.get('/', async (req, res, next) => {
+		try {
+			const html = fs.readFileSync(path.join(ROOT, 'client/index.html'), 'utf8');
+			res.type('html').send(await vite.transformIndexHtml(req.originalUrl, html));
+		} catch (err) {
+			next(err);
+		}
+	});
+}
 
 app.use((req, res) => res.status(404).send(renderNotFoundPage(origin(req), req.path)));
 
-app.listen(PORT, () => console.log(`Musée sur http://localhost:${PORT}  (curl -sL localhost:${PORT})`));
+app.listen(PORT, () =>
+	console.log(`Musée (${isProd ? 'prod' : 'dev'}) sur http://localhost:${PORT}  (curl -sL localhost:${PORT})`)
+);

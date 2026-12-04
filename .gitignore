@@ -1,3 +1,10 @@
 node_modules
+client/dist
 dist
 .parcel-cache
+.svelte-kit
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
