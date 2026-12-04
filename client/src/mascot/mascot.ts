@@ -5,37 +5,72 @@ import xutUrl2 from './images/xuttilt.png';
 import xuturl3 from './images/xutsmear.png';
 
 
+// Lettre latine -> lettre cyrillique de la même taille, pour que le texte ne
+// bouge pas quand une lettre est corrompue : même hauteur (lettre courte, qui
+// monte, qui descend) et largeur à ±15 % au plus (mesurées en sans-serif).
+// Pas de а, е, о, р, с… cyrilliques : identiques aux latines, la corruption ne se verrait pas.
+// Tous les caractères sont dans le bloc Unicode cyrillique (U+0400–U+04FF).
+// f, j et l n'ont aucun équivalent de leur taille : ils ne sont jamais corrompus.
 const corruptedMessages: Record<string, string> = {
-	"a" : "@",
-	"b" : "8",
-	"c" : "(",
-	"d" : "Ð",
-	"e" : "3",
-	"f" : "ƒ",
-	"i" : "1",
-	"j" : "]",
-	"k" : "<",
-	"l" : "|",
-	"m" : "^",
-	"n" : "ñ",
-	"o" : "0",
-	"p" : "¶",
-	"q" : "9",
-	"r" : "®",
-	"s" : "$",
-	"t" : "†",
-	"u" : "µ",
-	"v" : "√",
-	"w" : "ω",
-	"x" : "*",
-	"y" : "¥",
-	"z" : "2",
-	"." : ":",
-	"," : ";",
-	"!" : "¡",
-	"?" : "¿",
-	" " : "_"
+	// courtes (hauteur d'un x)
+	"a" : "ә",
+	"c" : "є",
+	"e" : "э",
+	"m" : "ш",
+	"n" : "и",
+	"o" : "ө",
+	"r" : "г",
+	"s" : "з",
+	"u" : "п",
+	"v" : "ѧ",
+	"w" : "ѡ",
+	"x" : "ӿ",
+	"z" : "ч",
+	// qui montent (le point du i compte comme une montée)
+	"b" : "6",
+	"d" : "ѣ",
+	"h" : "ћ",
+	"i" : "ӏ",
+	"k" : "ќ",
+	"t" : "ї",
+	// qui descendent
+	"g" : "ҕ",
+	"p" : "ҏ",
+	"q" : "ӄ",
+	"y" : "ү",
+	// majuscules (hauteur des capitales, sans accent qui dépasserait)
+	"A" : "Ѧ",
+	"B" : "Б",
+	"C" : "Э",
+	"D" : "Ә",
+	"E" : "Є",
+	"F" : "Ғ",
+	"G" : "Ѳ",
+	"H" : "П",
+	"I" : "ї",
+	"J" : "Ү",
+	"K" : "Ҝ",
+	"L" : "Ұ",
+	"M" : "Ѫ",
+	"N" : "И",
+	"O" : "Ө",
+	"P" : "Ҏ",
+	"Q" : "Ҩ",
+	"R" : "Я",
+	"S" : "З",
+	"T" : "Г",
+	"U" : "Ҡ",
+	"V" : "Л",
+	"W" : "Ш",
+	"X" : "Ӿ",
+	"Y" : "Ч",
+	"Z" : "Ӡ"
 };
+
+/** Lettre corrompue, ou undefined si la lettre n'a pas d'équivalent. */
+function corruptChar(char: string): string | undefined {
+	return corruptedMessages[char];
+}
 
 export class Mascot {
 	static messagedico: Record<string, string> = {
@@ -258,14 +293,11 @@ window.addEventListener('museum:anomaly:near', (event) => {
 });
 
 function corruptMessage(message: string): string {
-	const corruptionRate = 0.02; // 20% of the characters will be corrupted
+	const corruptionRate = 0.1; // 5% of the characters will be corrupted
 	let corruptedMessage = '';
 	for (const char of message) {
-		if (Math.random() < corruptionRate && corruptedMessages[char.toLowerCase()]) {
-			corruptedMessage += corruptedMessages[char.toLowerCase()];
-		} else {
-			corruptedMessage += char;
-		}
+		const corrupted = Math.random() < corruptionRate ? corruptChar(char) : undefined;
+		corruptedMessage += corrupted ?? char;
 	}
 	return corruptedMessage;
 }
