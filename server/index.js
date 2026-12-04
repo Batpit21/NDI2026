@@ -30,7 +30,9 @@ const PORT = Number(process.env.PORT ?? 3000);
 
 const app = express();
 app.disable('x-powered-by');
-app.set('trust proxy', true);
+// One proxy in front (Caddy): trust only its X-Forwarded-For hop, so a client
+// cannot fake its IP to dodge the rate limit.
+app.set('trust proxy', 1);
 
 // Every response, HTML or text (SPEC 5.3, anomaly A2).
 app.use((_req, res, next) => {

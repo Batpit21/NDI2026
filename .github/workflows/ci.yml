@@ -1,0 +1,70 @@
+# CI on every pull request and push; deploy to https://ndi.bradelet.fr after
+# CI passes on main. The job logs in as github_workflow (the server's deploy
+# account) and runs `sudo -n -u bradeletb /usr/local/bin/deploy-musee`, the
+# only sudo rule that account has: pull main, rebuild the image, roll back if
+# the new container is unhealthy.
+#
+# Repository secrets (Settings → Secrets and variables → Actions → Secrets):
+#   DEPLOY_SSH_KEY      private key of github_workflow
+#   DEPLOY_TARGET       github_workflow@<VPS address>
+#   DEPLOY_KNOWN_HOSTS  the VPS host key line (ssh-keyscan output)
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm run check:width
+
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://ndi.bradelet.fr
+    steps:
+      - name: Deploy over SSH
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          TARGET: ${{ secrets.DEPLOY_TARGET }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          for name in KEY TARGET KNOWN_HOSTS; do
+            if [ -z "$(printenv "$name")" ]; then
+              echo "::error::Secret DEPLOY_${name/KEY/SSH_KEY} is empty: add it under Settings → Secrets and variables → Actions → Secrets (repository secret, not a variable)."
+              exit 1
+            fi
+          done
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o BatchMode=yes "$TARGET" sudo -n -u bradeletb /usr/local/bin/deploy-musee
+      - name: Smoke test
+        run: |
+          curl -sf --max-time 10 https://ndi.bradelet.fr/api/health
+          curl -sfL --max-time 10 https://ndi.bradelet.fr/ | head -3
