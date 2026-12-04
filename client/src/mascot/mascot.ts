@@ -164,6 +164,8 @@ export class Mascot {
 	private moveTimer: number | undefined;
 	/** Numéro de l'animation en cours (voir interruptAnimation). */
 	private animRun = 0;
+
+	private enMouvement = false;
 	/** Termine tout de suite l'attente de l'étape en cours de playAnimation. */
 	private wakeAnim: (() => void) | undefined;
 
@@ -198,6 +200,12 @@ export class Mascot {
 		this.frames[this.imageIndex].classList.add('active');
 	}
 
+	setEnMouvement(enMouvement: boolean): void {
+		this.enMouvement = enMouvement;
+	}
+	getEnMouvement(): boolean {
+		return this.enMouvement;
+	}
 	/** Moves to the next image in the current animation type. */
 	nextimage(): void {
 		
@@ -486,6 +494,8 @@ window.addEventListener('museum:door:effect', (event) => {
 window.addEventListener('museum:wall:shot', async (event) => {
 	const { breakable, x, y } = event.detail;
 	const mascot = Mascot.getInstance();
+	if (mascot.getEnMouvement()) return;
+	mascot.setEnMouvement(true);
 	await mascot.moveTo(x, y);
 	if (breakable) {
 		
@@ -498,6 +508,7 @@ window.addEventListener('museum:wall:shot', async (event) => {
 		await mascot.moveBack(500);
 		mascot.messageOpen(`Vous avez tiré sur un mur indestructible !`, 3000);
 	}
+	mascot.setEnMouvement(false);
 	
 });
 
