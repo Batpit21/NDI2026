@@ -21,5 +21,12 @@
 	"devDependencies": {
 		"typescript": "^7.0.2",
 		"vite": "^8.4.1"
+	},
+	"allowScripts": {
+		"@parcel/watcher@2.4.0": true,
+		"@swc/core@1.4.0": true,
+		"core-js@3.35.1": true,
+		"lmdb@2.8.5": true,
+		"msgpackr-extract@3.0.2": true
 	}
 }
