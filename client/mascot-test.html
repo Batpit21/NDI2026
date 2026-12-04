@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Test — Mascotte</title>
+		<style>
+			body {
+				margin: 0;
+				padding: 24px;
+				min-height: 100vh;
+				box-sizing: border-box;
+				font-family: sans-serif;
+				background: #1b1b1f;
+				color: #eee;
+			}
+			fieldset {
+				max-width: 520px;
+				margin: 0 0 16px;
+				border: 1px solid #444;
+				border-radius: 6px;
+			}
+			legend {
+				padding: 0 6px;
+				color: #aaa;
+			}
+			button,
+			input {
+				margin: 4px 4px 4px 0;
+				padding: 6px 10px;
+				font: inherit;
+			}
+			input[type='number'] {
+				width: 90px;
+			}
+			#state {
+				font-family: monospace;
+				white-space: pre;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Test de la mascotte</h1>
+
+		<fieldset>
+			<legend>Messages prédéfinis (messagedico)</legend>
+			<div id="presets"></div>
+		</fieldset>
+
+		<fieldset>
+			<legend>Message libre</legend>
+			<input id="text" type="text" placeholder="Texte ou clé" value="Coucou !" />
+			<label>timeout (ms, 0 = reste ouvert) <input id="timeout" type="number" min="0" step="500" value="3000" /></label>
+			<br />
+			<button id="open">messageOpen</button>
+			<button id="set">messageSet</button>
+			<button id="close">messageClose</button>
+		</fieldset>
+
+		<fieldset>
+			<legend>Options</legend>
+			<button id="mute">muteMascot</button>
+			<button id="reduce">reduceMascot</button>
+		</fieldset>
+
+		<fieldset>
+			<legend>État</legend>
+			<div id="state"></div>
+		</fieldset>
+
+		<script type="module" src="/src/mascot/mascot-test-message.ts"></script>
+	</body>
+</html>

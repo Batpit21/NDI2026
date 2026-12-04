@@ -130,14 +130,20 @@ if (isProd) {
 		res.type('html').send('<p>Le jeu n’est pas encore construit : <code>npm run build</code>. En attendant : <a href="/etages">la visite</a>.</p>');
 	});
 } else if (vite) {
-	app.get('/', async (req, res, next) => {
+	/** Serves an HTML file of client/ through Vite. */
+	const page = (/** @type {string} */ file) => async (/** @type {express.Request} */ req, /** @type {express.Response} */ res, /** @type {express.NextFunction} */ next) => {
 		try {
-			const html = fs.readFileSync(path.join(ROOT, 'client/index.html'), 'utf8');
+			const html = fs.readFileSync(path.join(ROOT, 'client', file), 'utf8');
 			res.type('html').send(await vite.transformIndexHtml(req.originalUrl, html));
 		} catch (err) {
 			next(err);
 		}
-	});
+	};
+	app.get('/', page('index.html'));
+	// Dev-only test pages.
+	app.get('/test/mascot', page('mascot-test.html'));
+	app.get('/test/mascot-events', page('mascot-events-test.html'));
+	app.get('/test/mascot-animation', page('mascot-test-animation.html'));
 }
 
 app.use((req, res) => res.status(404).send(renderNotFoundPage(origin(req), req.path)));
