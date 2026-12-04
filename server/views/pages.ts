@@ -179,7 +179,8 @@ Déplace-toi avec les flèches, WASD ou ZQSD ; Espace pour tirer ; E ou Entrée 
 	<li><code>curl -sL '${origin}/?no_colors'</code> sans couleurs ni animation</li>
 </ul>
 <h2>Crédits</h2>
-<p>La porte de l’accueil curl est le dessin ASCII <a href="https://www.asciiart.eu/art/878c0244c8baa8ca">« Vanishing Point »</a> de Felix Lee.</p>`;
+<p>La porte de l’accueil curl est le dessin ASCII <a href="https://www.asciiart.eu/art/878c0244c8baa8ca">« Vanishing Point »</a> de Felix Lee.
+Le cadenas des salles fermées vient d’<a href="https://emojicombos.com/padlock-ascii-art">emojicombos.com</a>.</p>`;
 	return page({ title: 'Aide', origin, body });
 }
 

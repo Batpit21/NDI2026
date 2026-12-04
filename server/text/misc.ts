@@ -3,7 +3,6 @@ import { clean, pad, truncate, wrap, WIDTH } from './ansi.ts';
 import { screen, title, commandLines, type Ctx } from './layout.ts';
 import { guestbookLine } from './room.ts';
 import { roomPath, type GuestbookEntry, type RoomWithId, type ScoreEntry } from './data.ts';
-import { PITCH } from './pitch.ts';
 import { ENTRY_ROOM } from './pass.ts';
 import { SHARK, SHARK_CAPTION, paintShark } from './shark.ts';
 
@@ -13,8 +12,6 @@ export { SHARK };
 export function renderHelp(ctx: Ctx): string {
 	const { c } = ctx;
 	const body = [
-		'',
-		...PITCH.map((l) => '  ' + c.italic(l)),
 		...title(ctx, 'Visiter le musée depuis un terminal'),
 		'',
 		...commandLines(ctx, [
@@ -26,12 +23,6 @@ export function renderHelp(ctx: Ctx): string {
 			['/classement?by=score', 'Classement'],
 			['/requin', 'La mascotte']
 		]),
-		...title(ctx, 'La porte'),
-		'',
-		'  L’accueil joue un générique court, puis la lumière de la porte bouge',
-		'  quelques secondes. Tout tient en moins de 10 s. Sans couleurs, la porte',
-		'  s’affiche une fois, immobile.',
-		'  ' + c.gray('Dessin « Vanishing Point » de Felix Lee (FL), asciiart.eu.'),
 		...title(ctx, 'Se déplacer'),
 		'',
 		'  Ajoute des lettres à l’adresse d’une salle : ' +
@@ -43,14 +34,8 @@ export function renderHelp(ctx: Ctx): string {
 			'↓ ' +
 			c.bold('d') +
 			'→',
-		'  Les pas sont rejoués depuis l’entrée.',
 		'',
 		...commandLines(ctx, [['/etage/0/salle/1/sdddddd', 'Exemple']]),
-		...title(ctx, 'Portes et escaliers'),
-		'',
-		'  Seul le hall est ouvert. Une porte ou un escalier t’arrête et te donne',
-		'  la commande pour passer, avec sa clé : ' + ctx.c.bold('curl -sLG -d from=… -d key=…'),
-		'  Garde ces -d pour avancer dans la salle suivante. Sans clé, porte fermée.',
 		...title(ctx, "Livre d'or"),
 		'',
 		'  Pseudo : 3 à 16 caractères (lettres, chiffres, _ et -).',
@@ -61,7 +46,11 @@ export function renderHelp(ctx: Ctx): string {
 		'',
 		'  ' + c.bold('?no_colors') + '    sans couleurs ni animation (ou ?nocolor=1)',
 		'  ' + c.bold('?format=text') + '  forcer le texte (navigateur)',
-		'  ' + c.bold('curl -i') + '       pour lire aussi les en-têtes'
+		'  ' + c.bold('curl -i') + '       pour lire aussi les en-têtes',
+		...title(ctx, 'Crédits'),
+		'',
+		'  ' + c.gray('La porte : « Vanishing Point » de Felix Lee (FL), asciiart.eu.'),
+		'  ' + c.gray('Le cadenas : emojicombos.com/padlock-ascii-art.')
 	];
 	return screen(ctx, { subtitle: 'aide', body, next: [['/', 'Accueil']] });
 }

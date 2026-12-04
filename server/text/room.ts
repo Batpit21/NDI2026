@@ -4,6 +4,7 @@ import { renderGrid, legend } from './grid.ts';
 import { getFloor, roomPath, type GuestbookEntry, type RoomWithId } from './data.ts';
 import { replay, spawnOf, nextVia, shortestPath, type Exit, type Pos, type Run } from './maze.ts';
 import { keyFor, ENTRY_ROOM } from './pass.ts';
+import { renderPadlock } from './padlock.ts';
 
 /** Fog of war: you see this many tiles around every tile you have stood on. */
 export const SIGHT = 4;
@@ -82,31 +83,13 @@ export function renderRoom(ctx: Ctx, room: RoomWithId, state: RoomState = {}): s
 	if (run.exit) body.push(...exitLines(ctx, room, run.exit, via, next));
 
 	// Exhibits: a description only while you stand on its plinth.
-	const exhibits = Object.entries(room.exhibits ?? {});
-	if (exhibits.length) {
-		body.push(...title(ctx, 'Objets exposés'));
-		const ex = run.exhibitKey ? room.exhibits?.[run.exhibitKey] : undefined;
-		if (ex) {
-			body.push('');
-			body.push(
-				'  ' +
-					c.yellow('◆▸') +
-					' ' +
-					c.bold(truncate(clean(ex.title), WIDTH - 16)) +
-					c.gray(' · ') +
-					c.cyan(clean(ex.year))
-			);
-			body.push(...indent(wrap(ex.text ?? '', WIDTH - 6), 5));
-			if (ex.fact) body.push(...indent(wrap('↳ ' + ex.fact, WIDTH - 6), 5).map((l) => c.italic(c.gray(l))));
-		}
-		const n = exhibits.length;
+	const ex = run.exhibitKey ? room.exhibits?.[run.exhibitKey] : undefined;
+	if (ex) {
+		body.push(...title(ctx, 'Objet exposé'));
 		body.push('');
-		body.push(
-			'  ' +
-				c.gray(`${n} objet${n > 1 ? 's' : ''} dans cette salle : tiens-toi sur un `) +
-				c.yellow('◆') +
-				c.gray(' pour lire sa fiche.')
-		);
+		body.push('  ' + c.yellow('◆▸') + ' ' + c.bold(truncate(clean(ex.title), WIDTH - 16)) + c.gray(' · ') + c.cyan(clean(ex.year)));
+		body.push(...indent(wrap(ex.text ?? '', WIDTH - 6), 5));
+		if (ex.fact) body.push(...indent(wrap('↳ ' + ex.fact, WIDTH - 6), 5).map((l) => c.italic(c.gray(l))));
 	}
 
 	// Guestbook
@@ -145,19 +128,11 @@ export function renderRoom(ctx: Ctx, room: RoomWithId, state: RoomState = {}): s
 	});
 }
 
-/** A closed room: no grid, no title, just the way back to the hall. */
+/** A closed room: a padlock and the way back to the hall. */
 export function renderLocked(ctx: Ctx, room: RoomWithId): string {
-	const { c } = ctx;
 	return screen(ctx, {
 		subtitle: `salle ${room.id}`,
-		body: [
-			...title(ctx, `Salle ${room.id} — porte fermée`),
-			'',
-			'  On n’entre dans une salle que par sa porte ou son escalier.',
-			'  En marchant dessus, tu obtiens la commande (avec sa clé) pour passer.',
-			'',
-			'  ' + c.gray('Commence au hall, et avance avec z q s d.')
-		],
+		body: [...title(ctx, `Salle ${room.id} — porte fermée`), '', ...renderPadlock(ctx)],
 		next: [
 			[roomPath(ENTRY_ROOM), 'Le hall d’entrée'],
 			['/aide', 'Aide']
@@ -192,6 +167,5 @@ function exitLines(ctx: Ctx, room: RoomWithId, exit: Exit, via: number[], next: 
 	const v = exit.kind === 'door' && exit.plaque != null && !exit.sequence ? nextVia(via, exit.plaque, museum.sequences) : [];
 	const fields = passFields(room.id, v, keyFor(exit.to, room.id, v));
 	next.unshift([roomCommand(ctx, roomPath(exit.to), fields), 'Passer']);
-	out.push('  ' + c.gray('La commande « Passer » ci-dessous contient la clé de la salle.'));
 	return out;
 }

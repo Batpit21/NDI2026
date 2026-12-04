@@ -71,8 +71,7 @@ export function legend(ctx: Ctx): string {
 			c.bold(c.brightCyan('1-9')) + ' porte',
 			c.yellow('◆') + ' objet',
 			c.brightGreen('▲▼') + ' escalier',
-			c.bold(c.brightYellow('★')) + ' sortie',
-			c.gray('░') + ' inconnu'
-		].join(c.gray(' · '))
+			c.bold(c.brightYellow('★')) + ' sortie'
+		].join(c.gray('  ·  '))
 	);
 }

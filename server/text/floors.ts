@@ -64,9 +64,7 @@ export function renderFloor(ctx: Ctx, f: string): string | null {
 			tint('        ' + c.gray(n ? `${n} objet${n > 1 ? 's' : ''} exposé${n > 1 ? 's' : ''}` : '—'))
 		);
 	}
-	if (String(floor.id) === '0') body.push('', '  ' + c.gray('Le hall : départ, classement, ascenseur.'));
 	// Rooms open only through their doors: the way in is the hall.
-	body.push('', '  ' + c.gray('On entre dans les salles par leurs portes, depuis le hall.'));
 	next.push([roomPath(ENTRY_ROOM), 'Le hall d’entrée']);
 	next.push(['/etages', 'Tous les étages']);
 	return screen(ctx, { subtitle: `étage ${floor.id}`, body, next });

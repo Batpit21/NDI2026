@@ -65,4 +65,6 @@ Pseudo : 3 à 16 caractères `[A-Za-z0-9_-]`. Message : 140 caractères maximum,
 
 La porte de l'accueil curl (`server/text/ascii_arts/door/base.txt`) est le dessin ASCII [« Vanishing Point »](https://www.asciiart.eu/art/878c0244c8baa8ca) de Felix Lee, signé « Lee » et « (FL) » : on garde sa signature, comme le demande asciiart.eu.
 
+Le cadenas des salles fermées en curl (`server/text/ascii_arts/padlock.txt`) vient de [emojicombos.com](https://emojicombos.com/padlock-ascii-art).
+
 Le code de départ (scarabée en grille) vient de l'exemple Excalibur [sample-grid](https://github.com/excaliburjs/sample-grid), sous licence BSD-2-Clause (voir `LICENSE`).
