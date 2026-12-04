@@ -40,13 +40,18 @@ export class DirtGrid {
             let key = tile.x + "," + tile.y;
             let sprite:Sprite = backgroundDirt;
             if(key in dico){
-                if(symboleEvent.test(key))
+                tile.data.set("symbol", key);
+                tile.data.set("isEvent", false);
+                if(symboleEvent.test(key)) {
                     sprite = eventSprite;
+                    tile.data.set("isEvent", true);
+                }
                 else if(symboleCle.test(key))
                     sprite = keySprite;
                 else if(dico[key] === symboleMur)
                     sprite = wallSprite;
                 tile.addGraphic(sprite);
+
             }
         }
 
