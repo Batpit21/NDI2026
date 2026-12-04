@@ -11,6 +11,7 @@ export class Mascot {
 		chargement: 'Chargement en cours...'
 	};
 
+	static instance: Mascot | null = null;
 	mute = false;
 	reduit = false;
 	message = '';
@@ -21,7 +22,7 @@ export class Mascot {
 	private messageEl: HTMLParagraphElement;
 	private hideTimer: number | undefined;
 
-	constructor(parent: HTMLElement = document.body) {
+	private constructor(parent: HTMLElement = document.body) {
 		this.root = document.createElement('div');
 		this.root.id = 'mascot';
 		this.root.innerHTML = `
@@ -31,6 +32,13 @@ export class Mascot {
 		this.bulle = this.root.querySelector('#mascot-bulle')!;
 		this.messageEl = this.root.querySelector('#mascot-message')!;
 		parent.appendChild(this.root);
+	}
+
+	static getInstance(): Mascot {
+		if (!Mascot.instance) {
+			Mascot.instance = new Mascot();
+		}
+		return Mascot.instance;
 	}
 
 	messageGet(): string {
@@ -70,3 +78,48 @@ export class Mascot {
 		this.root.classList.toggle('reduit', this.reduit);
 	}
 }
+
+window.addEventListener('museum:game:start', () => {
+	const mascot = Mascot.getInstance();
+	mascot.messageOpen('Bienvenue !', 3000);
+});
+
+window.addEventListener('museum:floor:enter', (event) => {
+	const { floor, firstVisit } = event.detail;
+	const mascot = Mascot.getInstance();
+	if (firstVisit) {
+		mascot.messageOpen('vous dans l\'étage ' + floor, 3000);
+	}
+});
+
+window.addEventListener('museum:room:enter', () => {
+	const mascot = Mascot.getInstance();
+	// const message = 'Bienvenue dans la salle du';
+	// message += ' musée';
+	// mascot.messageOpen(message, 3000);
+});
+
+window.addEventListener('museum:door:effect', () => {
+	const mascot = Mascot.getInstance();
+	mascot.messageOpen('Une porte a été activée !', 3000);
+});
+
+window.addEventListener('museum:wall:shot', () => {
+	const mascot = Mascot.getInstance();
+	mascot.messageOpen('Un mur a été touché !', 3000);
+});
+
+window.addEventListener('museum:player:idle', () => {
+	const mascot = Mascot.getInstance();
+	mascot.messageOpen('Le joueur est inactif.', 3000);
+});
+
+window.addEventListener('museum:timer:low', () => {
+	const mascot = Mascot.getInstance();
+	mascot.messageOpen('Le temps est presque écoulé !', 3000);
+});
+
+window.addEventListener('museum:anomaly:near', () => {
+	const mascot = Mascot.getInstance();
+	mascot.messageOpen('Le jeu est terminé !', 3000);
+});
