@@ -23,7 +23,7 @@ const COMMANDS: Command[] = [
 ];
 
 const LINKS: Command[] = [
-	['/etage/1', 'Premier étage'],
+	['/etage/0', 'Étage 0 : le hall'],
 	['/aide', 'Aide']
 ];
 

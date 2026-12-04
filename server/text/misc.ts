@@ -17,7 +17,7 @@ export function renderHelp(ctx: Ctx): string {
 		...commandLines(ctx, [
 			['/', 'Accueil (la porte)'],
 			['/etages', 'Les étages'],
-			['/etage/1', 'Un étage'],
+			['/etage/0', 'Un étage'],
 			['/etage/0/salle/1', 'Le hall d’entrée'],
 			['/carte', 'Le plan'],
 			['/classement?by=score', 'Classement'],
