@@ -28,10 +28,10 @@ const corruptedMessages: Record<string, string> = {
 	"x" : "ӿ",
 	"z" : "ч",
 	// qui montent (le point du i compte comme une montée)
-	"b" : "6",
+	"b" : "б",
 	"d" : "ѣ",
 	"h" : "ћ",
-	"i" : "ӏ",
+	"i" : "ї",
 	"k" : "ќ",
 	"t" : "ї",
 	// qui descendent
@@ -100,6 +100,11 @@ export class Mascot {
 
 	// Frames: 0 = pose normale, 1 = tête penchée, 2 = smear (transition entre les deux).
 	imageList: string[] = [xutUrl1, xutUrl2, xuturl3];
+	imageDicoType: Record<string, number[]> = {
+		"blabla": [0, 1, 2],
+		"break": [0, 2, 1],
+		"liar": [0, 1, 2, 1, 2]
+	};
 	imageIndex: number = 0;
 	/** Délai entre deux mouvements de tête au repos, en ms (un peu de hasard autour). */
 	imageInterval: number = 5000;
@@ -115,6 +120,7 @@ export class Mascot {
 	reduit = false;
 	message = '';
 	timeout = 3000;
+	animatype = "blabla";
 
 	private root: HTMLDivElement;
 	private bulle: HTMLDivElement;
@@ -143,8 +149,9 @@ export class Mascot {
 		this.startImageAnimation();
 	}
 
+	/** Sets the active image to the one at the given index. */
 	setimage(index: number): void {
-		if (index < 0 || index >= this.imageList.length) {
+		if (index < 0 || index >= this.imageDicoType[this.animatype].length) {
 			console.warn(`Invalid image index: ${index}`);
 			return;
 		}
@@ -153,12 +160,16 @@ export class Mascot {
 		this.frames[this.imageIndex].classList.add('active');
 	}
 
+	/** Moves to the next image in the current animation type. */
 	nextimage(): void {
-		this.setimage((this.imageIndex + 1) % this.imageList.length);
+		
+			this.setimage((this.imageIndex + 1) % this.imageDicoType[this.animatype].length);
+		
+
 	}
 
 	nextimagenoLoop(): void {
-		if (this.imageIndex + 1 < this.imageList.length) {
+		if (this.imageIndex + 1 < this.imageDicoType[this.animatype].length) {
 			this.setimage(this.imageIndex + 1);
 		}
 	}
@@ -224,6 +235,7 @@ export class Mascot {
 
 	/** Shows a message, then hides it after `timeout` ms (0 = stays open). */
 	messageOpen(message: string, timeout = 3000): void {
+		if (this.mute || this.reduit) return;
 		window.clearTimeout(this.hideTimer);
 		this.messageSet(message);
 		if (this.message !== '' && !this.mute) this.playTilt(); // la mascotte réagit quand elle parle
