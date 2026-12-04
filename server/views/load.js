@@ -2,12 +2,12 @@
 // terminal screens, so both always show the same content.
 import { loadMuseum, getRoom, getFloor, visibleFloors, roomCount, roomPath } from '../text/data.js';
 import { replay, spawnOf, nextVia, trailQuery, parseTrail, shortestPath } from '../text/maze.js';
-import { stubStore } from '../text/store-stub.js';
+import { store } from '../store.js';
 import { TIPS, SHARK } from '../text/misc.js';
 import { PITCH } from '../text/home.js';
 
-// TODO(P1): swap for the real store (same interface).
-export const store = stubStore;
+// P1's persistent store (server/store.js), same interface as the old stub.
+export { store };
 
 /** Minimal room summary for lists. */
 function summary(/** @type {import('../text/data.js').Museum} */ museum, /** @type {string} */ id) {

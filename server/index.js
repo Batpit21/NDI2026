@@ -8,7 +8,9 @@ import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { isTerminal, handleTerminal } from './text/terminal.js';
 import { MOVE_RE } from './text/maze.js';
-import { store } from './views/load.js';
+import { store } from './store.js';
+import { createApi } from './api.js';
+import { rateLimit } from './rate-limit.js';
 import { loadMuseum, getRoom, roomPath } from './text/data.js';
 import {
 	renderFloorsPage,
@@ -37,6 +39,10 @@ app.use((_req, res, next) => {
 	next();
 });
 app.use(express.urlencoded({ extended: false, limit: '4kb' }), express.json({ limit: '4kb' }));
+
+// Guestbook and score POSTs, from the game, the visit pages or curl -d.
+const postLimit = rateLimit({ max: 20, windowMs: 60_000 });
+app.use((req, res, next) => (req.method === 'POST' ? postLimit(req, res, next) : next()));
 
 // Dev only: Vite's own paths (/@vite/client, /src/*.ts, deps) go before the
 // terminal check, because browsers fetch scripts with Accept: */*, which
@@ -106,11 +112,8 @@ app.post('/etage/:f/salle/:n/livre-dor', async (req, res, next) => {
 	res.redirect(303, `${roomPath(room.id)}?livre=${q}#livre-dor`);
 });
 
-// JSON API (SPEC 5.3).
-const api = express.Router();
-api.get('/health', (_req, res) => res.json({ ok: true }));
-// TODO(P1): the other /api routes.
-app.use('/api', api);
+// JSON API (SPEC 5.3), see server/api.js.
+app.use('/api', createApi({ store }));
 
 // The game (Excalibur). Dev (npm run dev): Vite runs inside Express (hot reload,
 // TypeScript). Prod (npm start): the Vite build in client/dist/.
@@ -132,6 +135,22 @@ if (isProd) {
 }
 
 app.use((req, res) => res.status(404).send(renderNotFoundPage(origin(req), req.path)));
+
+// Errors: bad JSON or form bodies (400), oversized bodies (413), bugs (500).
+// JSON for /api and terminals, a short page for browsers. Never a stack trace.
+app.use(
+	/** @type {express.ErrorRequestHandler} */ (err, req, res, _next) => {
+		const status = Number(err?.status ?? err?.statusCode) || 500;
+		if (status >= 500) console.error(err);
+		const msg = status === 413 ? 'Requête trop grosse.' : status < 500 ? 'Requête invalide.' : 'Erreur du serveur.';
+		if (res.headersSent) return res.end();
+		res.status(status);
+		if (req.path.startsWith('/api')) return res.json({ ok: false, error: msg });
+		if (isTerminal({ userAgent: req.get('user-agent'), accept: req.get('accept') }, fullUrl(req)))
+			return res.type('text/plain; charset=utf-8').send(msg + '\n');
+		res.type('html').send(`<p>${msg}</p>`);
+	}
+);
 
 app.listen(PORT, () =>
 	console.log(`Musée (${isProd ? 'prod' : 'dev'}) sur http://localhost:${PORT}  (curl -sL localhost:${PORT})`)
