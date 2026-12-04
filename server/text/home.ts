@@ -1,8 +1,10 @@
 // Home screen (/), eliminatory for the curl challenge (SPEC 5.3): the name,
 // the 3-line pitch and the command list, then the door with two links under
-// it. With colours a short intro plays first and the door's light shifts for
-// a few seconds; the whole stream ends in about 5 s, well within
-// `curl --max-time 10`. With ?no_colors (or ?nocolor=1) it is printed once.
+// it. By default it is printed once, in colour (the door lit by its depth
+// map), so a frozen copy of the output reads well; ?no_colors (or ?nocolor=1)
+// prints it plain. With ?anim an intro plays first and the door's light
+// shifts for a few seconds; that stream ends in about 8.6 s, within
+// `curl --max-time 10`.
 import { pad, width, WIDTH } from './ansi.ts';
 import { commandLines, header, title, type Command, type Ctx } from './layout.ts';
 import { renderDoor, DOOR_HEIGHT } from './door.ts';
@@ -19,7 +21,8 @@ const COMMANDS: Command[] = [
 	['/etage/0/salle/1/ddd', 'S’y déplacer (zqsd)'],
 	['/carte', 'Le plan'],
 	['/classement', 'Le classement'],
-	['/requin', 'Le requin-marteau']
+	['/requin', 'Le requin-marteau'],
+	['/?anim', 'L’accueil animé']
 ];
 
 const LINKS: Command[] = [
@@ -64,14 +67,14 @@ function after(ctx: Ctx): string[] {
 	return ['', ...links(ctx), ''];
 }
 
-const INTRO_MS = 2800; // the intro animation
+const INTRO_MS = 4800; // the intro animation
 const TICK_MS = 250; // door light refresh
-const GLOW_TICKS = 6; // 1.5 s of moving light, then the links and the end
+const GLOW_TICKS = 14; // 3.5 s of moving light, then the links and the end
 const PHASE_STEP = 0.08; // how far the noise drifts per tick
 
 /**
- * The full home stream: intro, then name, pitch, commands and the door whose
- * light moves for a few seconds, then the two links; about 5 s in all.
+ * The animated home (?anim): intro, then name, pitch, commands and the door
+ * whose light moves for a few seconds, then the two links; about 8.6 s in all.
  *
  * Terminal constraints:
  * - curl only flushes its output at newlines, so every chunk ends with one.

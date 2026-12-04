@@ -57,8 +57,10 @@ export async function handleTerminal({
 	if (method !== 'GET' && method !== 'HEAD' && !(method === 'POST' && roomMatch)) return null;
 
 	if (path === '/') {
-		if (!ctx.color || method === 'HEAD') return text(renderHome(ctx));
-		return new Response(homeStream(ctx), { headers: STREAM_HEADERS });
+		// Static by default; the animation only on request (?anim), with colours.
+		if (ctx.color && method === 'GET' && url.searchParams.has('anim'))
+			return new Response(homeStream(ctx), { headers: STREAM_HEADERS });
+		return text(renderHome(ctx));
 	}
 	if (path === '/aide') return text(renderHelp(ctx));
 	if (path === '/etages') return text(renderFloors(ctx));

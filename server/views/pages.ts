@@ -176,7 +176,8 @@ Déplace-toi avec les flèches, WASD ou ZQSD ; Espace pour tirer ; E ou Entrée 
 	<li><code>curl -sL ${origin}/etage/1/salle/2</code> une salle</li>
 	<li><code>curl -sL ${origin}/etage/1/salle/2/sddd</code> s’y déplacer (z q s d)</li>
 	<li><code>curl -sL -d "pseudo=toi&amp;message=bravo" ${origin}/etage/1/salle/2/livre-dor</code> signer le livre d’or</li>
-	<li><code>curl -sL '${origin}/?no_colors'</code> sans couleurs ni animation</li>
+	<li><code>curl -sL '${origin}/?anim'</code> l’accueil animé</li>
+	<li><code>curl -sL '${origin}/?no_colors'</code> sans couleurs</li>
 </ul>
 <h2>Crédits</h2>
 <p>La porte de l’accueil curl est le dessin ASCII <a href="https://www.asciiart.eu/art/878c0244c8baa8ca">« Vanishing Point »</a> de Felix Lee.

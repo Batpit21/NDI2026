@@ -66,7 +66,7 @@ for (const base of BASES) {
 				renderGuestbookResult(ctx, room, { ok: false, error: 'Pseudo : 3 à 16 caractères parmi A-Z a-z 0-9 _ -', guestbook: [] })
 			]);
 		}
-		renderIntro(ctx, { durationMs: 2800 }).frames.forEach((fr, i) => screens.push([`intro ${i} ${tag}`, fr + '\n']));
+		renderIntro(ctx, { durationMs: 4800 }).frames.forEach((fr, i) => screens.push([`intro ${i} ${tag}`, fr + '\n']));
 	}
 }
 
