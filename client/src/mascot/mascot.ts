@@ -15,9 +15,18 @@ export class Mascot {
 		chargement: 'Chargement en cours...'
 	};
 
-	imageList: string[] = [xutUrl1, xutUrl2, xuturl3]
+	// Frames: 0 = pose normale, 1 = tête penchée, 2 = smear (transition entre les deux).
+	imageList: string[] = [xutUrl1, xutUrl2, xuturl3];
 	imageIndex: number = 0;
-	imageInterval: number = 5000; // Intervalle de changement d'image en millisecondes
+	/** Délai entre deux mouvements de tête au repos, en ms (un peu de hasard autour). */
+	imageInterval: number = 5000;
+	/** Mouvement de tête : [frame, durée en ms]. Le smear ne doit passer qu'un instant. */
+	static tiltSequence: [number, number][] = [
+		[2, 90],
+		[1, 1200],
+		[2, 90],
+		[0, 0]
+	];
 	static instance: Mascot | null = null;
 	mute = false;
 	reduit = false;
@@ -28,16 +37,25 @@ export class Mascot {
 	private bulle: HTMLDivElement;
 	private messageEl: HTMLParagraphElement;
 	private hideTimer: number | undefined;
+	private frames: HTMLImageElement[];
+	private idleTimer: number | undefined;
+	private frameTimer: number | undefined;
+	private animating = false;
 
 	private constructor(parent: HTMLElement = document.body) {
 		this.root = document.createElement('div');
 		this.root.id = 'mascot';
+		// Every frame is in the page from the start and only the visible one changes:
+		// no download when switching, so no flicker.
 		this.root.innerHTML = `
 			<div id="mascot-bulle"><p id="mascot-message"></p></div>
-			<div id="mascot-image"><img src="${this.imageList[this.imageIndex]}" alt="Mascotte" /></div>
+			<div id="mascot-image">${this.imageList
+				.map((url, i) => `<img src="${url}" alt="${i === 0 ? 'Mascotte' : ''}" class="${i === this.imageIndex ? 'active' : ''}" />`)
+				.join('')}</div>
 		`;
 		this.bulle = this.root.querySelector('#mascot-bulle')!;
 		this.messageEl = this.root.querySelector('#mascot-message')!;
+		this.frames = [...this.root.querySelectorAll<HTMLImageElement>('#mascot-image img')];
 		parent.appendChild(this.root);
 		this.startImageAnimation();
 	}
@@ -47,19 +65,54 @@ export class Mascot {
 			console.warn(`Invalid image index: ${index}`);
 			return;
 		}
+		this.frames[this.imageIndex].classList.remove('active');
 		this.imageIndex = index;
-		const imgEl = this.root.querySelector('#mascot-image img') as HTMLImageElement;
-		imgEl.src = this.imageList[this.imageIndex];
+		this.frames[this.imageIndex].classList.add('active');
 	}
 
 	nextimage(): void {
 		this.setimage((this.imageIndex + 1) % this.imageList.length);
 	}
 
+	nextimagenoLoop(): void {
+		if (this.imageIndex + 1 < this.imageList.length) {
+			this.setimage(this.imageIndex + 1);
+		}
+	}
+
+	/** Plays the head tilt once (normal → smear → penchée → smear → normal). */
+	playTilt(): void {
+		if (this.animating) return;
+		this.animating = true;
+		const steps = Mascot.tiltSequence;
+		const step = (i: number) => {
+			const [frame, duration] = steps[i];
+			this.setimage(frame);
+			if (i + 1 < steps.length) this.frameTimer = window.setTimeout(() => step(i + 1), duration);
+			else this.animating = false;
+		};
+		step(0);
+	}
+
+	/** Idle loop: a head tilt every ~imageInterval ms. Off when the user asks for reduced motion. */
 	startImageAnimation(): void {
-		setInterval(() => {
-			this.nextimage();
-		}, this.imageInterval);
+		this.stopImageAnimation();
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const schedule = () => {
+			const delay = this.imageInterval * (0.7 + Math.random() * 0.6);
+			this.idleTimer = window.setTimeout(() => {
+				this.playTilt();
+				schedule();
+			}, delay);
+		};
+		schedule();
+	}
+
+	stopImageAnimation(): void {
+		window.clearTimeout(this.idleTimer);
+		window.clearTimeout(this.frameTimer);
+		this.animating = false;
+		this.setimage(0);
 	}
 
 	static getInstance(): Mascot {
@@ -90,6 +143,7 @@ export class Mascot {
 	messageOpen(message: string, timeout = 3000): void {
 		window.clearTimeout(this.hideTimer);
 		this.messageSet(message);
+		if (this.message !== '' && !this.mute) this.playTilt(); // la mascotte réagit quand elle parle
 		this.timeout = timeout;
 		if (timeout > 0) {
 			this.hideTimer = window.setTimeout(() => this.messageClose(), timeout);

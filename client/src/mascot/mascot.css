@@ -33,10 +33,18 @@
   height: 100px;
 }
 
+/* The frames are stacked; only .active is shown (see Mascot.setimage). */
 #mascot-image img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  visibility: hidden;
+}
+
+#mascot-image img.active {
+  visibility: visible;
 }
 
 #mascot.reduit #mascot-image {
