@@ -1,6 +1,10 @@
 import * as ex from 'excalibur';
 import { Level } from './game/level';
 import { Resources } from './game/resources';
+import { Mascot } from './mascot/mascot';
+
+export const mascot = new Mascot();
+mascot.messageOpen('bienvenue');
 
 const engine = new ex.Engine({
 	width: 600,
