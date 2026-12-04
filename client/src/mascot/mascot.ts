@@ -1,3 +1,4 @@
+import '../events';
 import './mascot.css';
 import xutUrl from './images/xut.png';
 
@@ -79,47 +80,66 @@ export class Mascot {
 	}
 }
 
-window.addEventListener('museum:game:start', () => {
+window.addEventListener('museum:game:start', (event) => {
+	const { countdownSeconds } = event.detail;
 	const mascot = Mascot.getInstance();
-	mascot.messageOpen('Bienvenue !', 3000);
+	mascot.messageOpen('Bienvenue !', 3000 + countdownSeconds * 1000);
 });
 
 window.addEventListener('museum:floor:enter', (event) => {
 	const { floor, firstVisit } = event.detail;
 	const mascot = Mascot.getInstance();
 	if (firstVisit) {
-		mascot.messageOpen('vous dans l\'étage ' + floor, 3000);
+		mascot.messageOpen('vous êtes dans l\'étage ' + floor, 3000);
 	}
 });
 
-window.addEventListener('museum:room:enter', () => {
+window.addEventListener('museum:room:enter', (event) => {
+	const { roomId, firstVisit } = event.detail;
 	const mascot = Mascot.getInstance();
-	// const message = 'Bienvenue dans la salle du';
-	// message += ' musée';
-	// mascot.messageOpen(message, 3000);
+	if (firstVisit) {
+		// TODO: get the object name from the roomId, e.g., "1:2" -> "objet 1-2"
+		mascot.messageOpen('indice sur l\'objet ' + "TODO", 3000);
+	}
 });
 
-window.addEventListener('museum:door:effect', () => {
+window.addEventListener('museum:door:effect', (event) => {
+	const { plaque, effect, durationS } = event.detail;
 	const mascot = Mascot.getInstance();
-	mascot.messageOpen('Une porte a été activée !', 3000);
+	mascot.messageOpen(`L'effet de la plaque ${plaque} est : ${effect} (${durationS}s)`, 3000);
+	
 });
 
-window.addEventListener('museum:wall:shot', () => {
+window.addEventListener('museum:wall:shot', (event) => {
+	const { breakable, x, y } = event.detail;
 	const mascot = Mascot.getInstance();
-	mascot.messageOpen('Un mur a été touché !', 3000);
+	if (breakable) {
+		mascot.messageOpen(`Vous avez tiré sur un mur cassable !`, 3000);
+	} else {
+		mascot.messageOpen(`Vous avez tiré sur un mur indestructible !`, 3000);
+	}
 });
 
-window.addEventListener('museum:player:idle', () => {
+window.addEventListener('museum:player:idle', (event) => {
+	const { seconds } = event.detail;
 	const mascot = Mascot.getInstance();
-	mascot.messageOpen('Le joueur est inactif.', 3000);
+	if (seconds%30 < 1 && seconds >= 30) { // every 30 seconds, for example 30, 60, 90, ...
+		mascot.messageOpen(`Vous êtes inactif depuis ${seconds} secondes.`, 3000);
+	}
+	
 });
 
-window.addEventListener('museum:timer:low', () => {
+window.addEventListener('museum:timer:low', (event) => {
+	const { secondsLeft } = event.detail;
 	const mascot = Mascot.getInstance();
-	mascot.messageOpen('Le temps est presque écoulé !', 3000);
+	// entre 19 et 20 ou 59 et 60 secondes ou en dessous de 5 secondes
+	if ( (secondsLeft > 19 && secondsLeft <= 20) || (secondsLeft > 59 && secondsLeft <= 60) ||  (secondsLeft <= 5 && secondsLeft > 0) ) {
+		mascot.messageOpen(`Il ne vous reste plus que ${secondsLeft} secondes !`, 3000);
+	}
 });
 
-window.addEventListener('museum:anomaly:near', () => {
+window.addEventListener('museum:anomaly:near', (event) => {
+	const { id } = event.detail;
 	const mascot = Mascot.getInstance();
-	mascot.messageOpen('Le jeu est terminé !', 3000);
+	mascot.messageOpen(`Une anomalie est proche ! (id: ${id})`, 3000);
 });

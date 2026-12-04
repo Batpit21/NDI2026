@@ -3,7 +3,7 @@ import { Level } from './game/level';
 import { Resources } from './game/resources';
 import { Mascot } from './mascot/mascot';
 
-export const mascot = new Mascot();
+export const mascot = Mascot.getInstance();
 mascot.messageOpen('bienvenue');
 
 const engine = new ex.Engine({

@@ -1,7 +1,7 @@
 // Test page for the mascot: /test/mascot (dev server only).
 import { Mascot } from './mascot';
 
-const mascot = new Mascot();
+const mascot = Mascot.getInstance();
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 const text = $<HTMLInputElement>('text');
