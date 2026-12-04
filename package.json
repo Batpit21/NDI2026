@@ -12,7 +12,8 @@
 		"build": "vite build",
 		"start": "node server/index.js --prod",
 		"typecheck": "tsc --noEmit",
-		"check:width": "node scripts/check-width.js"
+		"check:width": "node scripts/check-width.js",
+		"test": "node --test server/server.test.js"
 	},
 	"dependencies": {
 		"excalibur": "^1.0.1",
