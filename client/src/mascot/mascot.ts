@@ -5,6 +5,38 @@ import xutUrl2 from './images/xuttilt.png';
 import xuturl3 from './images/xutsmear.png';
 
 
+const corruptedMessages: Record<string, string> = {
+	"a" : "@",
+	"b" : "8",
+	"c" : "(",
+	"d" : "Ð",
+	"e" : "3",
+	"f" : "ƒ",
+	"i" : "1",
+	"j" : "]",
+	"k" : "<",
+	"l" : "|",
+	"m" : "^",
+	"n" : "ñ",
+	"o" : "0",
+	"p" : "¶",
+	"q" : "9",
+	"r" : "®",
+	"s" : "$",
+	"t" : "†",
+	"u" : "µ",
+	"v" : "√",
+	"w" : "ω",
+	"x" : "*",
+	"y" : "¥",
+	"z" : "2",
+	"." : ":",
+	"," : ";",
+	"!" : "¡",
+	"?" : "¿",
+	" " : "_"
+};
+
 export class Mascot {
 	static messagedico: Record<string, string> = {
 		aide: "Je suis là pour t'aider !",
@@ -222,5 +254,19 @@ window.addEventListener('museum:timer:low', (event) => {
 window.addEventListener('museum:anomaly:near', (event) => {
 	const { id } = event.detail;
 	const mascot = Mascot.getInstance();
-	mascot.messageOpen(`Une anomalie est proche ! (id: ${id})`, 3000);
+	mascot.messageOpen(corruptMessage(`ça me semble bizarre ici...`), 2000);
 });
+
+function corruptMessage(message: string): string {
+	const corruptionRate = 0.02; // 20% of the characters will be corrupted
+	let corruptedMessage = '';
+	for (const char of message) {
+		if (Math.random() < corruptionRate && corruptedMessages[char.toLowerCase()]) {
+			corruptedMessage += corruptedMessages[char.toLowerCase()];
+		} else {
+			corruptedMessage += char;
+		}
+	}
+	return corruptedMessage;
+}
+
