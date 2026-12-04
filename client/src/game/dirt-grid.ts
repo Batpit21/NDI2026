@@ -43,7 +43,7 @@ export class DirtGrid {
         // si c'est dedans, on fout la texture
         for (let tile of this.foreground.tiles) {
             let key = tile.x + "," + tile.y;
-            let sprite:Sprite = backgroundDirt;
+            let sprite:Sprite = playerSprite;
             if(key in dico){
                 tile.data.set("symbol", dico[key]);
                 tile.data.set("isEvent", false);
