@@ -4,6 +4,21 @@ import { Mascot } from './mascot';
 const mascot = Mascot.getInstance();
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
+// Show every animation here, even when the system asks for reduced motion
+// (otherwise shake and the idle loop do nothing on such a machine).
+// Nothing is started here: the idle loop only runs after "startImageAnimation".
+const respect = $<HTMLInputElement>('respect-reduced');
+const applyRespect = () => {
+	mascot.respectReducedMotion = respect.checked;
+	if (!mascot.motionAllowed()) {
+		mascot.stopShake();
+		mascot.stopImageAnimation();
+	}
+};
+respect.checked = false;
+respect.addEventListener('change', applyRespect);
+applyRespect();
+
 const frameNames = ['normale', 'penchée', 'smear'];
 const frameName = (i: number) => `${i} (${frameNames[i] ?? '?'})`;
 
@@ -34,6 +49,12 @@ Mascot.tiltSequence.forEach((step, i) => {
 });
 $('tilt').addEventListener('click', () => mascot.playTilt());
 
+// --- Shake.
+$('shake').addEventListener('click', () =>
+	mascot.shake(Number($<HTMLInputElement>('shake-intensity').value), Number($<HTMLInputElement>('shake-duration').value))
+);
+$('shake-stop').addEventListener('click', () => mascot.stopShake());
+
 // --- Idle loop.
 const interval = $<HTMLInputElement>('interval');
 interval.value = String(mascot.imageInterval);
@@ -41,28 +62,27 @@ interval.addEventListener('input', () => (mascot.imageInterval = Number(interval
 $('start').addEventListener('click', () => mascot.startImageAnimation());
 $('stop').addEventListener('click', () => mascot.stopImageAnimation());
 
-// --- Animation types: choose animatype, and play its list of frames one after the other.
+// --- Animation types: choose animatype, and play it with playAnimation
+// (images of imageDicoType + shakes of tremblementDico).
 const type = $<HTMLSelectElement>('type');
 for (const name of Object.keys(mascot.imageDicoType)) type.add(new Option(name, name, false, name === mascot.animatype));
-const showTypeFrames = () =>
-	($('type-frames').textContent = `images : ${mascot.imageDicoType[type.value].map(frameName).join(' → ')}`);
+const typeDelay = $<HTMLInputElement>('type-delay');
+typeDelay.value = String(mascot.animStepMs);
+typeDelay.addEventListener('input', () => (mascot.animStepMs = Number(typeDelay.value)));
+const showTypeFrames = () => {
+	const images = mascot.imageDicoType[type.value];
+	const shakes = mascot.tremblementDico[type.value] ?? [];
+	const warn = shakes.length !== images.length ? `\n⚠ ${shakes.length} tremblements pour ${images.length} images` : '';
+	$('type-frames').textContent =
+		`images        : ${images.join('  ')}\n` + `tremblements  : ${images.map((_, i) => shakes[i] ?? '-').join('  ')} (px)` + warn;
+};
 type.addEventListener('change', () => {
 	mascot.animatype = type.value;
 	showTypeFrames();
 });
 showTypeFrames();
 
-let typeTimer: number | undefined;
-$('type-play').addEventListener('click', () => {
-	window.clearTimeout(typeTimer);
-	const seq = mascot.imageDicoType[type.value];
-	const delay = Number($<HTMLInputElement>('type-delay').value);
-	const step = (i: number) => {
-		mascot.setimage(seq[i]);
-		if (i + 1 < seq.length) typeTimer = window.setTimeout(() => step(i + 1), delay);
-	};
-	step(0);
-});
+$('type-play').addEventListener('click', () => mascot.playAnimation(type.value));
 
 // --- Mascot.
 $('speak').addEventListener('click', () => mascot.messageOpen('bienvenue', 2000));
@@ -94,7 +114,9 @@ function watch(now: number): void {
 		`animatype     : ${mascot.animatype}`,
 		`imageInterval : ${mascot.imageInterval} ms`,
 		`reduit        : ${mascot.reduit}`,
-		`mouvements réduits (système) : ${matchMedia('(prefers-reduced-motion: reduce)').matches}`
+		`tremble       : ${document.querySelector('#mascot-image')?.classList.contains('shaking') ?? false}`,
+		`mouvements réduits (système) : ${matchMedia('(prefers-reduced-motion: reduce)').matches}`,
+		`animations autorisées        : ${mascot.motionAllowed()}`
 	].join('\n');
 	requestAnimationFrame(watch);
 }

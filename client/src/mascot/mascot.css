@@ -47,6 +47,20 @@
   visibility: visible;
 }
 
+/* Tremblement (see Mascot.shake): --shake is the amplitude, set from TS. */
+@keyframes mascot-shake {
+  0%   { translate: 0 0; rotate: 0deg; }
+  20%  { translate: calc(-1 * var(--shake)) calc(0.5 * var(--shake)); rotate: -1deg; }
+  40%  { translate: var(--shake) calc(-0.5 * var(--shake)); rotate: 1deg; }
+  60%  { translate: calc(-0.6 * var(--shake)) calc(-0.4 * var(--shake)); rotate: -0.5deg; }
+  80%  { translate: calc(0.6 * var(--shake)) calc(0.4 * var(--shake)); rotate: 0.5deg; }
+  100% { translate: 0 0; rotate: 0deg; }
+}
+
+#mascot-image.shaking {
+  animation: mascot-shake 0.15s linear infinite;
+}
+
 #mascot.reduit #mascot-image {
   width: 40px;
   height: 40px;

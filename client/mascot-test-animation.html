@@ -95,6 +95,12 @@
 			<a href="/test/mascot" style="color: #9cf">/test/mascot</a> et
 			<a href="/test/mascot-events" style="color: #9cf">/test/mascot-events</a>.
 		</p>
+		<p>
+			<label style="color: #eee"
+				><input id="respect-reduced" type="checkbox" /> Respecter le réglage système « moins d’animations »
+				(comme dans le jeu : sans tremblement ni mouvement au repos si Windows a les effets d’animation désactivés)</label
+			>
+		</p>
 		<main>
 			<div>
 				<fieldset>
@@ -111,6 +117,15 @@
 				</fieldset>
 
 				<fieldset>
+					<legend>Tremblement (shake / stopShake)</legend>
+					<label>intensité (px) <input id="shake-intensity" type="number" min="0" step="1" value="3" /></label>
+					<label>durée (ms, 0 = sans fin) <input id="shake-duration" type="number" min="0" step="100" value="400" /></label>
+					<br />
+					<button id="shake">shake</button>
+					<button id="shake-stop">stopShake</button>
+				</fieldset>
+
+				<fieldset>
 					<legend>Animation au repos</legend>
 					<label>imageInterval (ms) <input id="interval" type="number" min="200" step="500" /></label>
 					<br />
@@ -119,11 +134,11 @@
 				</fieldset>
 
 				<fieldset>
-					<legend>Types d’animation (imageDicoType / animatype)</legend>
+					<legend>Types d’animation (playAnimation : imageDicoType + tremblementDico)</legend>
 					<label>animatype <select id="type"></select></label>
-					<label>délai entre images (ms) <input id="type-delay" type="number" min="20" step="50" value="300" /></label>
-					<div id="type-frames"></div>
-					<button id="type-play">Jouer la suite d’images du type</button>
+					<label>animStepMs (ms par étape) <input id="type-delay" type="number" min="20" step="50" value="300" /></label>
+					<div id="type-frames" style="font-family: monospace; white-space: pre"></div>
+					<button id="type-play">playAnimation</button>
 				</fieldset>
 
 				<fieldset>

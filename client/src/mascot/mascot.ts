@@ -102,14 +102,22 @@ export class Mascot {
 	imageList: string[] = [xutUrl1, xutUrl2, xuturl3];
 	imageDicoType: Record<string, number[]> = {
 		"blabla": [0, 2, 1, 1, 2, 0],
-		"break": [0, 1, 2, 2, 2, 0 ],
-		"liar": [0, 1, 2, 1, 2,2, 0],
+		"break": [0, 1,  2, 1,  2, 1,  2, 2, 2, 0 ],
+		"breakfailed": [0, 1, 2, 2, 2, 0 ],
+		"anomaly": [0, 1, 2, 1, 2, 2, 0],
 	};
-	// tremplementDico: Record<string, number[]> = {
-	// 	"blabla": [0, 0, 0, 0, 0, 0],
-	// 	"break": [0, 0, 5, 3, 2, 0 ],
-	// 	"liar": [0, 0, 2, 2, 2,2, 0],
-	// };
+	/**
+	 * Tremblement à chaque étape de imageDicoType (intensité en px, 0 = immobile).
+	 * Même nombre de valeurs que d'images dans le type correspondant.
+	 */
+	tremblementDico: Record<string, number[]> = {
+		"blabla": [0, 0, 0, 0, 0, 0],
+		"break": [0, 0,  3, 0,  3, 0,  4, 3, 2, 0 ],
+		"breakfailed": [0, 0,  10, 5, 2, 0 ],
+		"anomaly": [0, 0, 2, 1, 2, 2, 0],
+	};
+	/** Durée de chaque étape de playAnimation, en ms. */
+	animStepMs = 200;
 	imageIndex: number = 0;
 	/** Délai entre deux mouvements de tête au repos, en ms (un peu de hasard autour). */
 	imageInterval: number = 5000;
@@ -126,6 +134,12 @@ export class Mascot {
 	message = '';
 	timeout = 3000;
 	animatype = "blabla";
+	/**
+	 * true : pas de tremblement ni de mouvement au repos quand le système demande
+	 * moins d'animations (Windows : « Effets d'animation » désactivé).
+	 * Les pages de test le mettent à false pour pouvoir tout voir.
+	 */
+	respectReducedMotion = true;
 
 	private root: HTMLDivElement;
 	private bulle: HTMLDivElement;
@@ -135,6 +149,12 @@ export class Mascot {
 	private idleTimer: number | undefined;
 	private frameTimer: number | undefined;
 	private animating = false;
+	private imageBox: HTMLDivElement;
+	private shakeTimer: number | undefined;
+	/** Tremblement demandé par shake() (px). */
+	private shakeBase = 0;
+	/** Tremblement de l'étape en cours de playAnimation (px). */
+	private shakeAnim = 0;
 
 	private constructor(parent: HTMLElement = document.body) {
 		this.root = document.createElement('div');
@@ -150,13 +170,15 @@ export class Mascot {
 		this.bulle = this.root.querySelector('#mascot-bulle')!;
 		this.messageEl = this.root.querySelector('#mascot-message')!;
 		this.frames = [...this.root.querySelectorAll<HTMLImageElement>('#mascot-image img')];
+		this.imageBox = this.root.querySelector('#mascot-image')!;
 		parent.appendChild(this.root);
-		this.startImageAnimation();
+		// Pas d'animation au repos par défaut : la mascotte ne bouge que quand on le lui
+		// demande (messageOpen, playTilt, shake). Appeler startImageAnimation() pour l'activer.
 	}
 
-	/** Sets the active image to the one at the given index. */
+	/** Sets the active image to the one at the given index (0 … imageList.length - 1). */
 	setimage(index: number): void {
-		if (index < 0 || index >= this.imageDicoType[this.animatype].length) {
+		if (!Number.isInteger(index) || index < 0 || index >= this.frames.length) {
 			console.warn(`Invalid image index: ${index}`);
 			return;
 		}
@@ -179,6 +201,43 @@ export class Mascot {
 		}
 	}
 
+	/**
+	 * Joue une fois un type d'animation : les images de imageDicoType[type], une
+	 * toutes les stepMs ms, avec à chaque étape le tremblement de tremblementDico[type].
+	 * Interrompt l'animation en cours.
+	 */
+	playAnimation(type = this.animatype, stepMs = this.animStepMs): void {
+		const images = this.imageDicoType[type];
+		if (!images) {
+			console.warn(`Unknown animation type: ${type}`);
+			return;
+		}
+		const shakes = this.tremblementDico[type] ?? [];
+		if (shakes.length !== images.length) {
+			console.warn(`tremblementDico["${type}"] a ${shakes.length} valeurs pour ${images.length} images`);
+		}
+		this.animatype = type;
+		window.clearTimeout(this.frameTimer);
+		this.animating = true;
+		const step = (i: number) => {
+			this.setimage(images[i]);
+			// The image and its shake change together, at every step. A missing value or 0 =
+			// no shake from the animation (a shake() running at the same time keeps going).
+			this.shakeAnim = shakes[i] ?? 0;
+			this.applyShake();
+			if (i + 1 < images.length) {
+				this.frameTimer = window.setTimeout(() => step(i + 1), stepMs);
+			} else {
+				this.frameTimer = window.setTimeout(() => {
+					this.shakeAnim = 0;
+					this.applyShake();
+					this.animating = false;
+				}, stepMs);
+			}
+		};
+		step(0);
+	}
+
 	/** Plays the head tilt once (normal → smear → penchée → smear → normal). */
 	playTilt(): void {
 		if (this.animating) return;
@@ -193,10 +252,13 @@ export class Mascot {
 		step(0);
 	}
 
-	/** Idle loop: a head tilt every ~imageInterval ms. Off when the user asks for reduced motion. */
+	/**
+	 * Boucle au repos : un mouvement de tête toutes les ~imageInterval ms, jusqu'à
+	 * stopImageAnimation(). Ne démarre pas toute seule. Rien si motionAllowed() est faux.
+	 */
 	startImageAnimation(): void {
 		this.stopImageAnimation();
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		if (!this.motionAllowed()) return;
 		const schedule = () => {
 			const delay = this.imageInterval * (0.7 + Math.random() * 0.6);
 			this.idleTimer = window.setTimeout(() => {
@@ -211,7 +273,61 @@ export class Mascot {
 		window.clearTimeout(this.idleTimer);
 		window.clearTimeout(this.frameTimer);
 		this.animating = false;
+		this.shakeAnim = 0;
+		this.applyShake();
 		this.setimage(0);
+	}
+
+	setAnimationType(type: string): void {
+		if (!this.imageDicoType[type]) {
+			console.warn(`Unknown animation type: ${type}`);
+			return;
+		}
+		this.animatype = type;
+	}
+
+	/** Faux si le système demande moins d'animations et que respectReducedMotion est vrai. */
+	motionAllowed(): boolean {
+		return !this.respectReducedMotion || !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	}
+
+	/**
+	 * Fait trembler la mascotte (l'image seulement : la bulle reste lisible).
+	 * @param intensite amplitude en pixels (0 = arrête)
+	 * @param duree durée en ms (0 = tremble jusqu'à stopShake)
+	 */
+	shake(intensite = 3, duree = 400): void {
+		window.clearTimeout(this.shakeTimer);
+		this.shakeBase = Math.max(0, intensite);
+		if (this.shakeBase > 0 && duree > 0) {
+			this.shakeTimer = window.setTimeout(() => {
+				this.shakeBase = 0;
+				this.applyShake();
+			}, duree);
+		}
+		this.applyShake();
+	}
+
+	/** Arrête tout tremblement : celui de shake() et celui de l'animation en cours. */
+	stopShake(): void {
+		window.clearTimeout(this.shakeTimer);
+		this.shakeBase = 0;
+		this.shakeAnim = 0;
+		this.applyShake();
+	}
+
+	/**
+	 * Two shakes can run at once: the one from shake() and the one from the current
+	 * step of playAnimation. Neither cancels the other: the strongest one is shown.
+	 */
+	private applyShake(): void {
+		const intensite = Math.max(this.shakeBase, this.shakeAnim);
+		if (intensite > 0 && this.motionAllowed()) {
+			this.imageBox.style.setProperty('--shake', `${intensite}px`);
+			this.imageBox.classList.add('shaking');
+		} else {
+			this.imageBox.classList.remove('shaking');
+		}
 	}
 
 	static getInstance(): Mascot {
@@ -294,11 +410,15 @@ window.addEventListener('museum:door:effect', (event) => {
 window.addEventListener('museum:wall:shot', (event) => {
 	const { breakable, x, y } = event.detail;
 	const mascot = Mascot.getInstance();
+	
 	if (breakable) {
+		mascot.playAnimation('break', 150);
 		mascot.messageOpen(`Vous avez tiré sur un mur cassable !`, 3000);
 	} else {
+		mascot.playAnimation('breakfailed', 150);
 		mascot.messageOpen(`Vous avez tiré sur un mur indestructible !`, 3000);
 	}
+	
 });
 
 window.addEventListener('museum:player:idle', (event) => {
@@ -316,13 +436,18 @@ window.addEventListener('museum:timer:low', (event) => {
 	// entre 19 et 20 ou 59 et 60 secondes ou en dessous de 5 secondes
 	if ( (secondsLeft > 19 && secondsLeft <= 20) || (secondsLeft > 59 && secondsLeft <= 60) ||  (secondsLeft <= 5 && secondsLeft > 0) ) {
 		mascot.messageOpen(`Il ne vous reste plus que ${secondsLeft} secondes !`, 3000);
+		if (secondsLeft <= 5) mascot.shake(6 - secondsLeft, 800); // de plus en plus fort jusqu'à 0
 	}
 });
 
 window.addEventListener('museum:anomaly:near', (event) => {
 	const { id } = event.detail;
 	const mascot = Mascot.getInstance();
+	mascot.playAnimation('anomaly', 200); // la mascotte parle
 	mascot.messageOpen(corruptMessage(`ça me semble bizarre ici...`, id), 2000);
+	mascot.shake(2, 2000); // léger, le temps du message
+	
+	 // la mascotte réagit quand elle parle
 });
 
 

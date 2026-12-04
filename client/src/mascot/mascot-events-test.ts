@@ -25,7 +25,8 @@ const choices: Partial<Record<string, string[]>> = {
 	'museum:game:end.reason': ['exit', 'timeout']
 };
 
-Mascot.getInstance();
+// Show shakes here even when the system asks for reduced motion (see Mascot.respectReducedMotion).
+Mascot.getInstance().respectReducedMotion = false;
 
 const forms = document.getElementById('events')!;
 const log = document.getElementById('log')!;

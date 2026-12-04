@@ -2,6 +2,8 @@
 import { Mascot } from './mascot';
 
 const mascot = Mascot.getInstance();
+// Show shakes here even when the system asks for reduced motion (see Mascot.respectReducedMotion).
+mascot.respectReducedMotion = false;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 const text = $<HTMLInputElement>('text');
