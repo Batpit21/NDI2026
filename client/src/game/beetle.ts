@@ -34,8 +34,6 @@ export class Beetle extends ex.Actor {
             },
         });
 
-        
-
         this.animation = ex.Animation.fromSpriteSheet(
             sheet,
             [0, 1, 2],
@@ -105,8 +103,6 @@ export class Beetle extends ex.Actor {
                 easing: ex.easeInOutCubic
             }).callMethod(() => {
                 this.moving = false;
-                const tile = this.grid.foreground.getTile(this.tileX, this.tileY);
-                if (tile) this.onPositionUpdate(tile);
             });
         } else {
             if (!Resources.ClankSound.isPlaying && !this.moving) {
@@ -115,10 +111,19 @@ export class Beetle extends ex.Actor {
         }
     }
 
+    onPostUpdate(engine: ex.Engine, elapsed: number): void {
+        // Called at each update: give onPositionUpdate the tile the beetle currently stands on
+        // (tileX/tileY are already the new tile as soon as a move starts)
+        const currentTile = this.grid.foreground.getTile(this.tileX, this.tileY);
+        if (currentTile) this.onPositionUpdate(currentTile);
+    }
+
     onPositionUpdate(currentTile:ex.Tile){
         // When pos is updated, we check for things to activate
         if (currentTile.data.get('isEvent')){ // if Tile is object
             Exhibit.setExhibit(DirtGrid.level, DirtGrid.room, currentTile.data.get("symbol"))
+        } else {
+            Exhibit.hide();
         }
     }
 }
