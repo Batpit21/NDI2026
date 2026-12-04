@@ -84,7 +84,6 @@ app.use(async (req, res, next) => {
 
 // Visit pages (browsers).
 app.get('/visite.css', (_req, res) => res.sendFile(path.join(here, 'views/visite.css')));
-app.get('/intro', (_req, res) => res.redirect(302, '/'));
 app.get('/aide', (req, res) => res.send(renderHelpPage(origin(req))));
 app.get('/etages', (req, res) => res.send(renderFloorsPage(origin(req))));
 app.get('/carte', (req, res) => res.send(renderMapPage(origin(req))));

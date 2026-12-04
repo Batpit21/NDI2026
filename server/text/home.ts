@@ -38,7 +38,7 @@ function links(ctx: Ctx): string[] {
 }
 
 /** Name, pitch and commands: everything above the door. */
-function intro(ctx: Ctx): string[] {
+function heading(ctx: Ctx): string[] {
 	const { c } = ctx;
 	return [
 		...header(ctx, 'accueil'),
@@ -56,7 +56,7 @@ function intro(ctx: Ctx): string[] {
  * it in place.
  */
 export function renderHome(ctx: Ctx, phase = 0): string {
-	return [...intro(ctx), ...renderDoor(ctx, phase), ...after(ctx)].join('\n');
+	return [...heading(ctx), ...renderDoor(ctx, phase), ...after(ctx)].join('\n');
 }
 
 /** What follows the door: a blank line, the two links, the final newline. */
@@ -64,7 +64,7 @@ function after(ctx: Ctx): string[] {
 	return ['', ...links(ctx), ''];
 }
 
-const INTRO_MS = 4800; // the intro, faster than on /intro
+const INTRO_MS = 4800; // the intro animation
 const TICK_MS = 250; // door light refresh
 const GLOW_TICKS = 14; // 3.5 s of moving light, then the links and the end
 const PHASE_STEP = 0.08; // how far the noise drifts per tick
@@ -83,7 +83,7 @@ const PHASE_STEP = 0.08; // how far the noise drifts per tick
  */
 export function homeStream(ctx: Ctx): ReadableStream<Uint8Array> {
 	const enc = new TextEncoder();
-	const anim = renderIntro(ctx, { invite: false, durationMs: INTRO_MS });
+	const anim = renderIntro(ctx, { durationMs: INTRO_MS });
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	let stopped = false;
 
@@ -101,7 +101,7 @@ export function homeStream(ctx: Ctx): ReadableStream<Uint8Array> {
 			let phase = 0;
 			let ticks = 0;
 			const showDoor = () => {
-				send('\x1b[2J\x1b[H' + [...intro(ctx), ...renderDoor(ctx, phase)].join('\n') + '\n');
+				send('\x1b[2J\x1b[H' + [...heading(ctx), ...renderDoor(ctx, phase)].join('\n') + '\n');
 				timer = setTimeout(glow, TICK_MS);
 			};
 			const glow = () => {

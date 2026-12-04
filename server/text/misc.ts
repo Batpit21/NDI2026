@@ -18,7 +18,6 @@ export function renderHelp(ctx: Ctx): string {
 		'',
 		...commandLines(ctx, [
 			['/', 'Accueil (la porte)'],
-			['/intro', 'Générique (7 s)'],
 			['/etages', 'Les étages'],
 			['/etage/1', 'Un étage'],
 			['/etage/1/salle/2', 'Une salle'],
