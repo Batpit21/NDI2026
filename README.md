@@ -63,4 +63,6 @@ vite.config.js      racine Vite = client/
 
 Pseudo : 3 à 16 caractères `[A-Za-z0-9_-]`. Message : 140 caractères maximum, filtre de mots. Les caractères de contrôle (`\x1b` en premier) sont supprimés avant stockage. 20 POST par minute et par IP au maximum (`429` au-delà). Chaque réponse porte `Vary: User-Agent, Accept`, `X-Memoire: fragmentee` et `X-Etages: 4,3,2,1,0,-1`.
 
+La porte de l'accueil curl (`server/text/ascii_arts/door/base.txt`) est le dessin ASCII [« Vanishing Point »](https://www.asciiart.eu/art/878c0244c8baa8ca) de Felix Lee, signé « Lee » et « (FL) » : on garde sa signature, comme le demande asciiart.eu.
+
 Le code de départ (scarabée en grille) vient de l'exemple Excalibur [sample-grid](https://github.com/excaliburjs/sample-grid), sous licence BSD-2-Clause (voir `LICENSE`).

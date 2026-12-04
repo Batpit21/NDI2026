@@ -1,7 +1,8 @@
-// The door on the home screen: ASCII art from ascii_arts/door/base.txt, lit
-// by a Perlin noise map over a few neighbouring shades. `phase` is the noise's
-// third dimension: the home stream moves it slowly so the light keeps
-// changing until the user hits Ctrl-C.
+// The door on the home screen. ASCII art "Vanishing Point" by Felix Lee
+// (https://www.asciiart.eu/art/878c0244c8baa8ca), kept signed "Lee" / "(FL)".
+// Colours come from a depth map (ascii_arts/door/depth.txt), with small
+// Perlin-noise variations; `phase` is the noise's third dimension, moved a
+// little on each frame of the home stream.
 import fs from 'node:fs';
 import type { Style } from './ansi.ts';
 import type { Ctx } from './layout.ts';
@@ -11,6 +12,13 @@ const ART: string[] = fs
 	.replace(/\s+$/, '')
 	.split('\n')
 	.map((l) => l.replace(/\r$/, '').replace(/\s+$/, ''));
+
+// One digit per character of the art, 0 (nearest) to 9 (farthest).
+const DEPTH: number[][] = fs
+	.readFileSync(new URL('./ascii_arts/door/depth.txt', import.meta.url), 'utf8')
+	.trimEnd()
+	.split('\n')
+	.map((l) => [...l.replace(/\r$/, '')].map(Number));
 
 export const DOOR_HEIGHT = ART.length;
 export const DOOR_WIDTH = Math.max(...ART.map((l) => [...l].length));
@@ -68,23 +76,35 @@ export function perlin(x: number, y: number, z: number): number {
 	);
 }
 
-// Neighbouring shades only, dark to light (16-colour ANSI), so the light
-// varies a little instead of flashing.
-const SHADES: Style[] = ['blue', 'cyan', 'brightCyan', 'white', 'brightWhite'];
+// Colour by depth (ascii_arts/door/depth.txt: 0 = nearest, 9 = farthest).
+// The light comes from behind the door: the near walls are dark blue, the
+// corridor brightens towards the door, the door panel glows warm.
+const RAMP: Style[] = [
+	'gray', // 0: the 88 frame around the picture
+	'blue',
+	'blue',
+	'brightBlue',
+	'cyan',
+	'cyan',
+	'brightCyan',
+	'white',
+	'brightWhite', // 8: door frame and lintel
+	'brightYellow' // 9: door panel
+];
+// The door panel varies between its own warm shades.
+const PANEL: Style[] = ['yellow', 'brightYellow', 'brightWhite'];
 const SCALE_X = 0.09; // a column is half as wide as a row is tall
 const SCALE_Y = 0.18;
-const CONTRAST = 1.8;
+const SHIFT = 0.45; // noise beyond ±SHIFT moves a character one shade up or down
 
-function isFrame(x: number, y: number, len: number): boolean {
-	return y === 0 || y === DOOR_HEIGHT - 1 || x < 2 || x >= len - 2;
-}
-
-function styleAt(x: number, y: number, len: number, phase: number): Style {
-	if (isFrame(x, y, len)) return 'gray';
-	// Perlin values cluster around 0: stretch them so every shade shows up.
-	const n = CONTRAST * perlin(x * SCALE_X, y * SCALE_Y, phase);
-	const k = Math.floor(((n + 1) / 2) * SHADES.length);
-	return SHADES[Math.min(SHADES.length - 1, Math.max(0, k))];
+function styleAt(x: number, y: number, phase: number): Style {
+	const d = DEPTH[y]?.[x] ?? 0;
+	if (d === 0) return RAMP[0];
+	// Small variations: Perlin noise nudges a character one shade at most.
+	const n = perlin(x * SCALE_X, y * SCALE_Y, phase);
+	const step = n > SHIFT ? 1 : n < -SHIFT ? -1 : 0;
+	if (d === 9) return PANEL[1 + step];
+	return RAMP[Math.min(8, Math.max(1, d + step))];
 }
 
 /** The door, one string per line, coloured for this phase (plain when colours are off). */
@@ -102,7 +122,7 @@ export function renderDoor(ctx: Ctx, phase = 0): string[] {
 			run = '';
 		};
 		chars.forEach((ch, x) => {
-			const style = ch === ' ' ? null : styleAt(x, y, chars.length, phase);
+			const style = ch === ' ' ? null : styleAt(x, y, phase);
 			if (style !== runStyle) {
 				flush();
 				runStyle = style;

@@ -1,10 +1,11 @@
-// The intro: an 8-second animation (shark crossing, memory draining, pitch).
+// The intro: a short animation (shark crossing, memory draining, pitch).
+// Every animation must end well before `curl --max-time 10`.
 // Played on its own by /intro, and before the door on the home screen.
 import { pad, WIDTH } from './ansi.ts';
 import type { Ctx } from './layout.ts';
 import { PITCH } from './pitch.ts';
 
-export const INTRO_MS = 8000;
+export const INTRO_MS = 7000;
 const FRAMES = 16;
 
 export interface Intro {
@@ -16,9 +17,10 @@ export interface Intro {
 
 /**
  * Frames of the intro, each the same height so they overwrite each other.
- * `invite` adds "Entre : curl -sL <site>/" at the end (for /intro on its own).
+ * `invite` adds "Entre : curl -sL <site>/" at the end (for /intro on its own);
+ * `durationMs` is the whole animation.
  */
-export function renderIntro(ctx: Ctx, { invite = true } = {}): Intro {
+export function renderIntro(ctx: Ctx, { invite = true, durationMs = INTRO_MS } = {}): Intro {
 	const { c, color } = ctx;
 	const inner = WIDTH - 6;
 	const frames: string[] = [];
@@ -59,8 +61,8 @@ export function renderIntro(ctx: Ctx, { invite = true } = {}): Intro {
 	if (!color) {
 		// No escape codes at all: just a few frames one after the other.
 		const few = [frames[0], frames[5], frames[10], frames[FRAMES - 1] + end];
-		return { frames: few, delayMs: INTRO_MS / few.length, clear: '' };
+		return { frames: few, delayMs: durationMs / few.length, clear: '' };
 	}
 	frames[FRAMES - 1] += end;
-	return { frames, delayMs: INTRO_MS / FRAMES, clear: '\x1b[2J\x1b[H' };
+	return { frames, delayMs: durationMs / FRAMES, clear: '\x1b[2J\x1b[H' };
 }

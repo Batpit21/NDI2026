@@ -170,13 +170,15 @@ Déplace-toi avec les flèches, WASD ou ZQSD ; Espace pour tirer ; E ou Entrée 
 <p>Parcours les <a href="/etages">étages</a> et le <a href="/carte">plan</a> : chaque salle montre son plan, ses objets exposés et son livre d’or.</p>
 <h2>Depuis un terminal</h2>
 <ul>
-	<li><code>curl -sL ${origin}</code> l’accueil : le générique, puis la porte (Ctrl-C pour partir)</li>
+	<li><code>curl -sL ${origin}</code> l’accueil : un générique, puis la porte</li>
 	<li><code>curl -sL ${origin}/aide</code> toutes les commandes</li>
 	<li><code>curl -sL ${origin}/etage/1/salle/2</code> une salle</li>
 	<li><code>curl -sL ${origin}/etage/1/salle/2/sddd</code> s’y déplacer (z q s d)</li>
 	<li><code>curl -sL -d "pseudo=toi&amp;message=bravo" ${origin}/etage/1/salle/2/livre-dor</code> signer le livre d’or</li>
 	<li><code>curl -sL '${origin}/?no_colors'</code> sans couleurs ni animation</li>
-</ul>`;
+</ul>
+<h2>Crédits</h2>
+<p>La porte de l’accueil curl est le dessin ASCII <a href="https://www.asciiart.eu/art/878c0244c8baa8ca">« Vanishing Point »</a> de Felix Lee.</p>`;
 	return page({ title: 'Aide', origin, body });
 }
 

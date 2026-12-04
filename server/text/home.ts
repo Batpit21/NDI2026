@@ -1,6 +1,6 @@
-// Home screen (/): the intro, then the door with two links under it. With
-// colours the door's light keeps changing until Ctrl-C; with ?no_colors it is
-// printed once, plain, and the response ends.
+// Home screen (/): a short intro, then the door with two links under it whose
+// light shifts for a few seconds; the whole stream ends in about 8 s, well
+// within `curl --max-time 10`. With ?no_colors it is printed once, plain.
 import { pad, width, WIDTH } from './ansi.ts';
 import { commandLines, type Command, type Ctx } from './layout.ts';
 import { renderDoor, DOOR_HEIGHT } from './door.ts';
@@ -27,17 +27,15 @@ export function renderHome(ctx: Ctx, phase = 0): string {
 	return [...renderDoor(ctx, phase), '', ...links(ctx), ''].join('\n');
 }
 
+const INTRO_MS = 4800; // the intro, faster than on /intro
 const TICK_MS = 250; // door light refresh
-const PHASE_STEP = 0.04; // how far the noise drifts per tick
-const MAX_MS = 10 * 60 * 1000; // stop eventually, so idle connections do not pile up
+const GLOW_TICKS = 14; // 3.5 s of moving light, then the response ends
+const PHASE_STEP = 0.08; // how far the noise drifts per tick
 
-/**
- * The full home stream: intro, then the door whose light changes until the
- * client disconnects (Ctrl-C) or MAX_MS.
- */
+/** The full home stream: intro, then the door whose light moves for a few seconds. */
 export function homeStream(ctx: Ctx): ReadableStream<Uint8Array> {
 	const enc = new TextEncoder();
-	const intro = renderIntro(ctx, { invite: false });
+	const intro = renderIntro(ctx, { invite: false, durationMs: INTRO_MS });
 	// curl only flushes its output at newlines, so every chunk must end with
 	// one. Between redraws the cursor therefore waits at the start of the line
 	// just under the links: Ctrl-C and the prompt land there, below the URLs.
@@ -51,7 +49,6 @@ export function homeStream(ctx: Ctx): ReadableStream<Uint8Array> {
 			const send = (s: string) => {
 				if (!stopped) controller.enqueue(enc.encode(s));
 			};
-			const startedAt = Date.now();
 			let i = 0;
 			const playIntro = () => {
 				send(intro.clear + intro.frames[i] + '\n');
@@ -59,12 +56,13 @@ export function homeStream(ctx: Ctx): ReadableStream<Uint8Array> {
 				timer = setTimeout(i < intro.frames.length ? playIntro : showDoor, intro.delayMs);
 			};
 			let phase = 0;
+			let ticks = 0;
 			const showDoor = () => {
 				send('\x1b[2J\x1b[H' + renderHome(ctx, phase));
 				timer = setTimeout(glow, TICK_MS);
 			};
 			const glow = () => {
-				if (Date.now() - startedAt > MAX_MS) {
+				if (ticks++ >= GLOW_TICKS) {
 					stopped = true;
 					controller.close();
 					return;

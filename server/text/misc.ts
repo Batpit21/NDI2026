@@ -15,7 +15,7 @@ export function renderHelp(ctx: Ctx): string {
 		'',
 		...commandLines(ctx, [
 			['/', 'Accueil (la porte)'],
-			['/intro', 'Générique (8 s)'],
+			['/intro', 'Générique (7 s)'],
 			['/etages', 'Les étages'],
 			['/etage/1', 'Un étage'],
 			['/etage/1/salle/2', 'Une salle'],
@@ -25,9 +25,10 @@ export function renderHelp(ctx: Ctx): string {
 		]),
 		...title(ctx, 'La porte'),
 		'',
-		'  L’accueil joue le générique puis ouvre sur la porte. Sa lumière change',
-		'  tant que tu restes : Ctrl-C pour partir. Sans couleurs, elle s’affiche',
-		'  une fois et la réponse se termine.',
+		'  L’accueil joue un générique court, puis la lumière de la porte bouge',
+		'  quelques secondes. Tout tient en moins de 10 s. Sans couleurs, la porte',
+		'  s’affiche une fois, immobile.',
+		'  ' + c.gray('Dessin « Vanishing Point » de Felix Lee (FL), asciiart.eu.'),
 		...title(ctx, 'Se déplacer'),
 		'',
 		'  Ajoute des lettres à l’adresse d’une salle : ' +
