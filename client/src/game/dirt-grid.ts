@@ -38,21 +38,14 @@ export class DirtGrid {
         // si c'est dedans, on fout la texture
         for (let tile of this.foreground.tiles) {
             let key = tile.x + "," + tile.y;
-            let sprite:Sprite;
+            let sprite:Sprite = backgroundDirt;
             if(key in dico){
-                switch (dico[key]) {
-                    case symboleMur:
-                        sprite = wallSprite;
-                        break;
-                    case symboleEvent.toString():
-                        sprite = eventSprite;
-                        break;
-                    case symboleCle.toString():
-                        sprite = keySprite;
-                        break;
-                    default:
-                        sprite = backgroundDirt;
-                }
+                if(symboleEvent.test(key))
+                    sprite = eventSprite;
+                else if(symboleCle.test(key))
+                    sprite = keySprite;
+                else if(dico[key] === symboleMur)
+                    sprite = wallSprite;
                 tile.addGraphic(sprite);
             }
         }
@@ -60,8 +53,8 @@ export class DirtGrid {
         this.background = new ex.TileMap({
             name: 'background',
             pos: ex.vec(0, 0),
-            rows: 10,
-            columns: 10,
+            rows: 11,
+            columns: 27,
             tileWidth: 64,
             tileHeight: 64
         });
