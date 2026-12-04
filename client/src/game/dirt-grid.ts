@@ -16,7 +16,6 @@ export class DirtGrid {
         //Le dico de graff
         const dico: { [username: string]: string } = {};
         //Les variables de symbole
-        const symbolePlayer = "@";
         const symboleMur = "#";
         const symboleEvent = /[a-z]/;
         const symboleCle = /[1-9]/;
@@ -46,9 +45,6 @@ export class DirtGrid {
                         break;
                     case symboleEvent.toString():
                         sprite = eventSprite;
-                        break;
-                    case symbolePlayer:
-                        sprite = playerSprite;
                         break;
                     case symboleCle.toString():
                         sprite = keySprite;
