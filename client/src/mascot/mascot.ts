@@ -105,6 +105,8 @@ export class Mascot {
 		"break": [0, 1,  2, 1,  2, 1,  2, 2, 2, 0 ],
 		"breakfailed": [0, 1,   2, 2, 2,  2, 2, 2,   2, 2, 2,  2, 2, 2,   0 ],
 		"anomaly": [0, 1, 2, 1, 2, 2, 0],
+		"trauma": [0, 1,   2, 2, 2, 2, 2,  2, 2, 2, 2, 2,  0],
+		"meurtre": [0, 1,   2, 2, 2, 2, 2,  2, 2, 2, 2, 2,  2, 2, 2, 2, 2,   0]
 	};
 	/**
 	 * Tremblement à chaque étape de imageDicoType (intensité en px, 0 = immobile).
@@ -115,6 +117,8 @@ export class Mascot {
 		"break": [0, 0,  3, 0,  3, 0,  4, 3, 2, 0 ],
 		"breakfailed": [0, 0,   12, 11, 10,  9, 8, 7,   6, 5, 4,  3, 2, 1,   0 ],
 		"anomaly": [0, 0, 2, 1, 2, 2, 0],
+		"trauma": [0, 0,   2, 2, 2, 3, 3,  3, 2, 2, 2, 1,  0],
+		"meurtre": [0, 0,   1, 2, 2, 3, 3,  4, 5, 6, 7, 8,  10, 12, 12, 12, 12,  0]
 	};
 	/** Durée de chaque étape de playAnimation, en ms. */
 	animStepMs = 200;
@@ -363,7 +367,7 @@ export class Mascot {
 	 * @param duree temps passé là-bas en ms avant de revenir dans son coin (0 = reste jusqu'à moveBack)
 	 * @param trajetMs durée du trajet en ms (instantané si le système demande moins d'animations)
 	 */
-	async moveTo(x: number, y: number, duree = 3000, trajetMs = 500): Promise<void> {
+	async moveTo(x: number, y: number, trajetMs = 500): Promise<void> {
 		window.clearTimeout(this.moveTimer);
 		// Where the image is without any move: its current place minus the offset shown
 		// right now (mid-trip, that is not this.offset yet).
@@ -482,7 +486,7 @@ window.addEventListener('museum:door:effect', (event) => {
 window.addEventListener('museum:wall:shot', async (event) => {
 	const { breakable, x, y } = event.detail;
 	const mascot = Mascot.getInstance();
-	await mascot.moveTo(x, y, 500);
+	await mascot.moveTo(x, y);
 	if (breakable) {
 		
 		await mascot.playAnimation('break', 150);
