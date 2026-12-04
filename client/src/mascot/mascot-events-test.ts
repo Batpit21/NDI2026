@@ -15,7 +15,7 @@ const defaults: { [K in EventName]: MuseumEventMap[K] } = {
 	'museum:wall:shot': { breakable: true, x: 4, y: 7 },
 	'museum:player:idle': { seconds: 30 },
 	'museum:timer:low': { secondsLeft: 20 },
-	'museum:anomaly:near': { id: 'anomalie-1' },
+	'museum:anomaly:near': { id: 42 },
 	'museum:sequence': { plaques: [1, 4, 2], to: '2:1' },
 	'museum:game:end': { reason: 'exit', score: 1200 }
 };

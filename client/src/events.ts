@@ -12,7 +12,7 @@ export interface MuseumEventMap {
 	'museum:wall:shot': { breakable: boolean; x: number; y: number };
 	'museum:player:idle': { seconds: number };
 	'museum:timer:low': { secondsLeft: number };
-	'museum:anomaly:near': { id: string };
+	'museum:anomaly:near': { id: number };
 	'museum:sequence': { plaques: number[]; to: string };
 	'museum:game:end': { reason: 'exit' | 'timeout'; score: number };
 }

@@ -1,4 +1,5 @@
 import '../events';
+import { mulberry32 } from '../utile';
 import './mascot.css';
 import xutUrl1 from './images/xut.png';
 import xutUrl2 from './images/xuttilt.png';
@@ -64,7 +65,22 @@ const corruptedMessages: Record<string, string> = {
 	"W" : "Ш",
 	"X" : "Ӿ",
 	"Y" : "Ч",
-	"Z" : "Ӡ"
+	"Z" : "Ӡ",
+	" " : "_", // espace insécable, pour que le texte ne bouge pas quand un espace est corrompu
+	"." : ":",
+	"," : ";",
+	"!" : "¡",
+	"?" : "¿",
+	"'" : "’",
+	'"' : "„",
+	"-" : "–",
+	"(" : "[",
+	")" : "]",
+	"[" : "{",
+	"]" : "}",
+	"{" : "«",
+	"}" : "»"
+
 };
 
 /** Lettre corrompue, ou undefined si la lettre n'a pas d'équivalent. */
@@ -289,14 +305,17 @@ window.addEventListener('museum:timer:low', (event) => {
 window.addEventListener('museum:anomaly:near', (event) => {
 	const { id } = event.detail;
 	const mascot = Mascot.getInstance();
-	mascot.messageOpen(corruptMessage(`ça me semble bizarre ici...`), 2000);
+	mascot.messageOpen(corruptMessage(`ça me semble bizarre ici...`, id), 2000);
 });
 
-function corruptMessage(message: string): string {
-	const corruptionRate = 0.1; // 5% of the characters will be corrupted
+
+
+function corruptMessage(message: string, seed: number): string {
+	const corruptionRate = 0.1; 
 	let corruptedMessage = '';
+	const random = mulberry32(seed);
 	for (const char of message) {
-		const corrupted = Math.random() < corruptionRate ? corruptChar(char) : undefined;
+		const corrupted = random() < corruptionRate ? corruptChar(char) : undefined;
 		corruptedMessage += corrupted ?? char;
 	}
 	return corruptedMessage;
