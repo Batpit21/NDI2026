@@ -13,7 +13,8 @@ export function createApi({ store }) {
 		res.json({ ok: true, uptimeS: Math.round(process.uptime()) });
 	});
 
-	// Title, countdown, floors without the hidden ones.
+	// Title, countdown, floors without the hidden ones, and the secret door
+	// sequences (the game needs them; they are in the README anyway).
 	api.get('/museum', (_req, res) => {
 		const m = loadMuseum();
 		res.json({
@@ -26,7 +27,8 @@ export function createApi({ store }) {
 				palette,
 				music,
 				rooms
-			}))
+			})),
+			sequences: m.sequences ?? []
 		});
 	});
 

@@ -12,12 +12,15 @@ const defaults: { [K in EventName]: MuseumEventMap[K] } = {
 	'museum:room:enter': { roomId: '1:2', firstVisit: true },
 	'museum:exhibit:open': { roomId: '1:2', key: 'A' },
 	'museum:door:effect': { plaque: 3, effect: 'reverse', durationS: 10 },
-	'museum:wall:shot': { breakable: true, x: 4, y: 7 },
+	'museum:wall:shot': { breakable: true, x: 4, y: 7, screenX: 400, screenY: 300 },
 	'museum:player:idle': { seconds: 30 },
 	'museum:timer:low': { secondsLeft: 20 },
 	'museum:anomaly:near': { id: 42 },
 	'museum:sequence': { plaques: [1, 4, 2], to: '2:1' },
-	'museum:game:end': { reason: 'exit', score: 1200 }
+	'museum:game:end': { reason: 'exit', score: 1200 },
+	'museum:mascot:hammer': {},
+	'museum:mascot:hammer:result': { shown: 2, hidden: 1 },
+	'museum:ui:focus': { focused: false }
 };
 
 /** Fields whose value is one of a fixed list. */

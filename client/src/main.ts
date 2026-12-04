@@ -1,44 +1,36 @@
 import * as ex from 'excalibur';
-import { Level } from './game/level';
-import { Resources } from './game/resources';
 import { Mascot } from './mascot/mascot';
-import { Exhibit } from './game/exhibit';
+import { Resources } from './game/resources';
+import { loadMuseum } from './game/api';
+import { Hud } from './game/hud';
+import { startScreen } from './game/screens';
+import { GameScene } from './game/game-scene';
+import { Run } from './systems/state';
 
 export const mascot = Mascot.getInstance();
-mascot.messageOpen('bienvenue');
 
 const engine = new ex.Engine({
-	width: 600,
-	height: 400,
-	displayMode: ex.DisplayMode.FitScreenAndFill,
+	width: 960,
+	height: 540,
+	displayMode: ex.DisplayMode.FitScreen,
+	backgroundColor: ex.Color.fromHex('#05070c'),
 	pixelArt: true,
 	pixelRatio: 2
 });
 
-const level = new Level();
-engine.addScene('main', level);
-
-// coordPlane Screen => drawn in screen space, fixed on screen whatever the camera does
-const label = new ex.Label({
-			text: '',
-			pos: ex.vec(300, 270), // bottom center of the 600x400 screen, 24px margin
-			anchor: ex.vec(0.5, 1), // centered horizontally, bottom-aligned: text grows upward
-			coordPlane: ex.CoordPlane.Screen,
-			maxWidth: 568,
-			color: ex.Color.White,
-			font: new ex.Font({
-				family: 'impact',
-				size: 16,
-				unit: ex.FontUnit.Px,
-				textAlign: ex.TextAlign.Center // center each wrapped line within the label box
-			})
-			
-		});
-
-label.z = 2;
-level.add(label);
-Exhibit.setLabel(label);
-
 const loader = new ex.Loader(Object.values(Resources));
+// The start screen's button unlocks the audio instead of Excalibur's Play button.
+loader.suppressPlayButton = true;
 
-engine.start(loader).then(() => engine.goToScene('main'));
+async function main(): Promise<void> {
+	const [museum] = await Promise.all([loadMuseum(), engine.start(loader)]);
+	const { mode, pseudo } = await startScreen(museum.title);
+	await ex.WebAudio.unlock();
+	// Dev only: ?countdown=15 shortens the countdown to test the end of a run.
+	const devCountdown = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('countdown')) : 0;
+	const run = new Run(mode, pseudo, devCountdown > 0 ? devCountdown : museum.countdownSeconds);
+	engine.addScene('game', new GameScene(museum, run, new Hud()));
+	await engine.goToScene('game');
+}
+
+void main();

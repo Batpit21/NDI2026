@@ -492,11 +492,12 @@ window.addEventListener('museum:door:effect', (event) => {
 });
 
 window.addEventListener('museum:wall:shot', async (event) => {
-	const { breakable, x, y } = event.detail;
+	// x, y are the tile; the game also sends the spot in page pixels.
+	const { breakable, x, y, screenX = x, screenY = y } = event.detail;
 	const mascot = Mascot.getInstance();
 	if (mascot.getEnMouvement()) return;
 	mascot.setEnMouvement(true);
-	await mascot.moveTo(x, y);
+	await mascot.moveTo(screenX, screenY);
 	if (breakable) {
 		
 		await mascot.playAnimation('break', 150);
@@ -513,10 +514,14 @@ window.addEventListener('museum:wall:shot', async (event) => {
 });
 
 window.addEventListener('museum:player:idle', (event) => {
-	const { seconds } = event.detail;
+	const { seconds, nearest } = event.detail;
 	const mascot = Mascot.getInstance();
 	if (seconds%30 < 1 && seconds >= 30) { // every 30 seconds, for example 30, 60, 90, ...
-		mascot.messageOpen(`Vous êtes inactif depuis ${seconds} secondes.`, 3000);
+		// SPEC 8: point to the nearest unvisited door, or the stairs.
+		const where = nearest
+			? `${nearest.kind === 'door' ? `Porte ${nearest.label}` : `Escalier ${nearest.label}`} : ${nearest.steps} pas, commence vers ${nearest.direction === 'haut' || nearest.direction === 'bas' ? 'le' : 'la'} ${nearest.direction}.`
+			: 'Cherche une porte : il y en a forcément une.';
+		mascot.messageOpen(where, 5000);
 	}
 	
 });
