@@ -43,8 +43,7 @@ export function renderHelp(ctx: Ctx): string {
 			'↓ ' +
 			c.bold('d') +
 			'→',
-		'  Les pas sont rejoués depuis l’entrée. Tu ne vois qu’à 4 cases autour',
-		'  de ton chemin. La fiche d’un objet ne s’affiche que si tu es dessus.',
+		'  Les pas sont rejoués depuis l’entrée.',
 		'',
 		...commandLines(ctx, [['/etage/0/salle/1/sdddddd', 'Exemple']]),
 		...title(ctx, 'Portes et escaliers'),
