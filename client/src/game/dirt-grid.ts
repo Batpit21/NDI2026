@@ -16,13 +16,15 @@ export class DirtGrid {
         const wallSprite = Resources.DirtForegroundImage.toSprite();
         const eventSprite = Resources.DirtForegroundImage.toSprite();
         const playerSprite = Resources.DirtForegroundImage.toSprite();
-        const keySprite = Resources.DirtForegroundImage.toSprite();
+        const cleSprite = Resources.DirtForegroundImage.toSprite();
+        const stairSprite = Resources.DirtForegroundImage.toSprite();
         //Le dico de graff
         const dico: { [username: string]: string } = RawLevel.getRawLevel(0, 1);
         //Les variables de symbole
         const symboleMur = "#";
-        const symboleEvent = /[a-z]/;
+        const symboleEvent = /[a-uw-z]/;
         const symboleCle = /^[1-9]$/;
+        const symboleEtage = /[v^]/;
         // import et parse les tiles spécifique du level voulu de museum.json
 
         this.foreground = new ex.TileMap({
@@ -41,7 +43,7 @@ export class DirtGrid {
         // si c'est dedans, on fout la texture
         for (let tile of this.foreground.tiles) {
             let key = tile.x + "," + tile.y;
-            let sprite:Sprite = playerSprite;
+            let sprite:Sprite = backgroundDirt;
             if(key in dico){
                 tile.data.set("symbol", dico[key]);
                 tile.data.set("isEvent", false);
@@ -50,10 +52,13 @@ export class DirtGrid {
                     tile.data.set("isEvent", true);
                 }
                 else if(symboleCle.test(dico[key])){
-                    sprite = keySprite;
+                    sprite = cleSprite;
                 }
                 else if(dico[key] === symboleMur){
                     sprite = wallSprite;
+                }
+                else if(symboleEtage.test(dico[key])){
+                    sprite = stairSprite;
                 }
                 tile.addGraphic(sprite);
             }
