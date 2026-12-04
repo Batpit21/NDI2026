@@ -2,6 +2,8 @@ import * as ex from 'excalibur';
 import { Resources } from './resources';
 import { DirtGrid } from './dirt-grid';
 import { RotationType, Vector } from 'excalibur';
+import { RawLevel } from './rawlevel';
+import { Exhibit } from './exhibit';
 
 export class Beetle extends ex.Actor {
     animation!: ex.Animation;
@@ -65,6 +67,8 @@ export class Beetle extends ex.Actor {
             this.dir = dir;
             this.moveInDirection(dir);
         });
+
+        
     }
 
     /**
@@ -104,6 +108,22 @@ export class Beetle extends ex.Actor {
             if (!Resources.ClankSound.isPlaying && !this.moving) {
                 Resources.ClankSound.play();
             }
+        }
+    }
+
+    onPostUpdate(engine: ex.Engine, elapsed: number): void {
+        // Called at each update: give onPositionUpdate the tile the beetle currently stands on
+        // (tileX/tileY are already the new tile as soon as a move starts)
+        const currentTile = this.grid.foreground.getTile(this.tileX, this.tileY);
+        if (currentTile) this.onPositionUpdate(currentTile);
+    }
+
+    onPositionUpdate(currentTile:ex.Tile){
+        // When pos is updated, we check for things to activate
+        if (currentTile.data.get('isEvent')){ // if Tile is object
+            Exhibit.setExhibit(DirtGrid.level, DirtGrid.room, currentTile.data.get("symbol"))
+        } else {
+            Exhibit.hide();
         }
     }
 }
