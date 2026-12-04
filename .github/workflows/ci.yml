@@ -67,4 +67,8 @@ jobs:
       - name: Smoke test
         run: |
           curl -sf --max-time 10 https://ndi.bradelet.fr/api/health
-          curl -sfL --max-time 10 https://ndi.bradelet.fr/ | head -3
+          # The curl home is eliminatory: plain version has the name, and the
+          # animated one (a stream) must end within curl --max-time 10.
+          curl -sfL --max-time 10 'https://ndi.bradelet.fr/?no_colors' > home.txt
+          grep -q 'MUSÉE DES SOUVENIRS DU FUTUR' home.txt
+          curl -sfL --max-time 10 -o /dev/null https://ndi.bradelet.fr/
