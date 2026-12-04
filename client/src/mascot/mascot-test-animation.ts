@@ -57,7 +57,7 @@ $('shake-stop').addEventListener('click', () => mascot.stopShake());
 
 // --- Move.
 const num = (id: string) => Number($<HTMLInputElement>(id).value);
-const moveTo = (x: number, y: number) => mascot.moveTo(x, y, num('move-duration'), num('move-trip'));
+const moveTo = (x: number, y: number) => mascot.moveTo(x, y, num('move-trip'));
 $('move').addEventListener('click', () => moveTo(num('move-x'), num('move-y')));
 $('move-back').addEventListener('click', () => mascot.moveBack(num('move-trip')));
 // Click mode: a click anywhere outside the controls sends the mascot there.
