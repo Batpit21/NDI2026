@@ -101,10 +101,15 @@ export class Mascot {
 	// Frames: 0 = pose normale, 1 = tête penchée, 2 = smear (transition entre les deux).
 	imageList: string[] = [xutUrl1, xutUrl2, xuturl3];
 	imageDicoType: Record<string, number[]> = {
-		"blabla": [0, 1, 2],
-		"break": [0, 2, 1],
-		"liar": [0, 1, 2, 1, 2]
+		"blabla": [0, 2, 1, 1, 2, 0],
+		"break": [0, 1, 2, 2, 2, 0 ],
+		"liar": [0, 1, 2, 1, 2,2, 0],
 	};
+	// tremplementDico: Record<string, number[]> = {
+	// 	"blabla": [0, 0, 0, 0, 0, 0],
+	// 	"break": [0, 0, 5, 3, 2, 0 ],
+	// 	"liar": [0, 0, 2, 2, 2,2, 0],
+	// };
 	imageIndex: number = 0;
 	/** Délai entre deux mouvements de tête au repos, en ms (un peu de hasard autour). */
 	imageInterval: number = 5000;

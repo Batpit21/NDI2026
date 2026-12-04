@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Test — Animations de la mascotte</title>
+		<style>
+			body {
+				margin: 0;
+				padding: 24px;
+				min-height: 100vh;
+				box-sizing: border-box;
+				font-family: sans-serif;
+				background: #1b1b1f;
+				color: #eee;
+			}
+			main {
+				display: grid;
+				grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+				gap: 24px;
+				align-items: start;
+			}
+			fieldset {
+				margin: 0 0 12px;
+				border: 1px solid #444;
+				border-radius: 6px;
+			}
+			legend {
+				padding: 0 6px;
+				color: #aaa;
+			}
+			label {
+				display: inline-block;
+				margin: 4px 12px 4px 0;
+				color: #aaa;
+			}
+			input,
+			select,
+			button {
+				margin: 4px 4px 4px 0;
+				padding: 4px 8px;
+				font: inherit;
+			}
+			input[type='number'] {
+				width: 80px;
+			}
+			#frames {
+				display: flex;
+				gap: 8px;
+			}
+			#frames button {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 4px;
+				padding: 6px;
+				background: #fff;
+				color: #333;
+				border: 3px solid transparent;
+				border-radius: 6px;
+				cursor: pointer;
+			}
+			#frames button.active {
+				border-color: #4af;
+			}
+			#frames img {
+				width: 80px;
+				height: 80px;
+				object-fit: contain;
+			}
+			#tilt-steps label {
+				display: block;
+			}
+			#state {
+				font-family: monospace;
+				white-space: pre;
+			}
+			#log {
+				margin: 0;
+				padding: 0;
+				list-style: none;
+				font-family: monospace;
+				font-size: 13px;
+			}
+			#log li {
+				padding: 3px 0;
+				border-bottom: 1px solid #333;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Test des animations de la mascotte</h1>
+		<p>
+			La mascotte est en bas à droite. Voir aussi
+			<a href="/test/mascot" style="color: #9cf">/test/mascot</a> et
+			<a href="/test/mascot-events" style="color: #9cf">/test/mascot-events</a>.
+		</p>
+		<main>
+			<div>
+				<fieldset>
+					<legend>Images (setimage) — l’image affichée est encadrée</legend>
+					<div id="frames"></div>
+					<button id="next">nextimage</button>
+					<button id="next-noloop">nextimagenoLoop</button>
+				</fieldset>
+
+				<fieldset>
+					<legend>Mouvement de tête (playTilt / tiltSequence)</legend>
+					<div id="tilt-steps"></div>
+					<button id="tilt">playTilt</button>
+				</fieldset>
+
+				<fieldset>
+					<legend>Animation au repos</legend>
+					<label>imageInterval (ms) <input id="interval" type="number" min="200" step="500" /></label>
+					<br />
+					<button id="start">startImageAnimation</button>
+					<button id="stop">stopImageAnimation</button>
+				</fieldset>
+
+				<fieldset>
+					<legend>Types d’animation (imageDicoType / animatype)</legend>
+					<label>animatype <select id="type"></select></label>
+					<label>délai entre images (ms) <input id="type-delay" type="number" min="20" step="50" value="300" /></label>
+					<div id="type-frames"></div>
+					<button id="type-play">Jouer la suite d’images du type</button>
+				</fieldset>
+
+				<fieldset>
+					<legend>Mascotte</legend>
+					<button id="speak">messageOpen (déclenche playTilt)</button>
+					<button id="reduce">reduceMascot</button>
+				</fieldset>
+
+				<fieldset>
+					<legend>État</legend>
+					<div id="state"></div>
+				</fieldset>
+			</div>
+			<section>
+				<h2>Changements d’image <button id="clear">Vider</button></h2>
+				<ul id="log"></ul>
+			</section>
+		</main>
+		<script type="module" src="/src/mascot/mascot-test-animation.ts"></script>
+	</body>
+</html>

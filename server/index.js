@@ -134,6 +134,7 @@ if (isProd) {
 	// Dev-only test pages.
 	app.get('/test/mascot', page('mascot-test.html'));
 	app.get('/test/mascot-events', page('mascot-events-test.html'));
+	app.get('/test/mascot-animation', page('mascot-test-animation.html'));
 }
 
 app.use((req, res) => res.status(404).send(renderNotFoundPage(origin(req), req.path)));
