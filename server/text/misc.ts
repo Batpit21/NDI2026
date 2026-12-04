@@ -4,6 +4,7 @@ import { screen, title, commandLines, type Ctx } from './layout.ts';
 import { guestbookLine } from './room.ts';
 import { roomPath, type GuestbookEntry, type RoomWithId, type ScoreEntry } from './data.ts';
 import { PITCH } from './pitch.ts';
+import { ENTRY_ROOM } from './pass.ts';
 import { SHARK, SHARK_CAPTION, paintShark } from './shark.ts';
 
 export { SHARK };
@@ -20,7 +21,7 @@ export function renderHelp(ctx: Ctx): string {
 			['/', 'Accueil (la porte)'],
 			['/etages', 'Les étages'],
 			['/etage/1', 'Un étage'],
-			['/etage/1/salle/2', 'Une salle'],
+			['/etage/0/salle/1', 'Le hall d’entrée'],
 			['/carte', 'Le plan'],
 			['/classement?by=score', 'Classement'],
 			['/requin', 'La mascotte']
@@ -42,10 +43,15 @@ export function renderHelp(ctx: Ctx): string {
 			'↓ ' +
 			c.bold('d') +
 			'→',
-		'  Les pas sont rejoués depuis l’entrée. Une porte ou un escalier t’arrête',
-		'  et te donne l’adresse de la salle suivante.',
+		'  Les pas sont rejoués depuis l’entrée. Tu ne vois qu’à 4 cases autour',
+		'  de ton chemin, et la fiche d’un objet s’ouvre quand tu marches dessus.',
 		'',
-		...commandLines(ctx, [['/etage/1/salle/2/sdddddd', 'Exemple']]),
+		...commandLines(ctx, [['/etage/0/salle/1/sdddddd', 'Exemple']]),
+		...title(ctx, 'Portes et escaliers'),
+		'',
+		'  Seul le hall est ouvert. Une porte ou un escalier t’arrête et te donne',
+		'  la commande pour passer, avec sa clé : ' + ctx.c.bold('curl -sLG -d from=… -d key=…'),
+		'  Garde ces -d pour avancer dans la salle suivante. Sans clé, porte fermée.',
 		...title(ctx, "Livre d'or"),
 		'',
 		'  Pseudo : 3 à 16 caractères (lettres, chiffres, _ et -).',
@@ -155,7 +161,7 @@ export function renderGuestbookResult(
 	if (!gb.length) body.push('  ' + c.gray('Vide.'));
 	for (const m of gb) body.push(...guestbookLine(ctx, m));
 	body.push('', '  ' + c.gray('Il est aussi affiché sur la page web de la salle.'));
-	return screen(ctx, { subtitle: "livre d'or", body, next: [[roomPath(room.id), 'Voir la salle']] });
+	return screen(ctx, { subtitle: "livre d'or", body, next: [[roomPath(ENTRY_ROOM), 'Le hall d’entrée']] });
 }
 
 /** Unknown path */

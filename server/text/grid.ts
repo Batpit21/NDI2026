@@ -6,6 +6,9 @@ import type { Ctx } from './layout.ts';
 import type { Pos } from './maze.ts';
 import { isDoor, isExhibit } from './legend.ts';
 
+/** An unexplored tile (fog of war). */
+export const FOG = '░░';
+
 const WALL_COLOR: Record<string, Style> = {
 	hall: 'white',
 	floor1: 'cyan',
@@ -18,7 +21,7 @@ const WALL_COLOR: Record<string, Style> = {
 export function renderGrid(
 	ctx: Ctx,
 	room: Room,
-	opts: { player?: Pos | null; trail?: Pos[] } = {}
+	opts: { player?: Pos | null; trail?: Pos[]; visible?: (x: number, y: number) => boolean } = {}
 ): string[] {
 	const { c } = ctx;
 	const wall = c[WALL_COLOR[room.theme?.palette ?? 'hall'] ?? 'white'];
@@ -29,6 +32,7 @@ export function renderGrid(
 		let line = '  ';
 		[...row].forEach((ch, x) => {
 			if (p && p.x === x && p.y === y) line += c.bold(c.brightMagenta('@ '));
+			else if (opts.visible && !opts.visible(x, y)) line += c.gray(FOG);
 			else line += tile(c, wall, ch, trail.has(`${x},${y}`));
 		});
 		return line.replace(/\s+$/, '');
@@ -67,7 +71,8 @@ export function legend(ctx: Ctx): string {
 			c.bold(c.brightCyan('1-9')) + ' porte',
 			c.yellow('◆') + ' objet',
 			c.brightGreen('▲▼') + ' escalier',
-			c.bold(c.brightYellow('★')) + ' sortie'
-		].join(c.gray('  ·  '))
+			c.bold(c.brightYellow('★')) + ' sortie',
+			c.gray('░') + ' inconnu'
+		].join(c.gray(' · '))
 	);
 }

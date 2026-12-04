@@ -1,6 +1,7 @@
 import { clean, pad, truncate } from './ansi.ts';
 import { screen, title, type Command, type Ctx } from './layout.ts';
 import { allFloors, getFloor, hasExit, roomCount, visibleFloors, roomPath } from './data.ts';
+import { ENTRY_ROOM } from './pass.ts';
 
 /** /etages: table of the 5 visible floors; footer says 17 rooms (A4). */
 export function renderFloors(ctx: Ctx): string {
@@ -53,17 +54,20 @@ export function renderFloor(ctx: Ctx, f: string): string | null {
 			body.push(tint('  ' + c.gray(`◇ ${id}  salle en travaux`)));
 			continue;
 		}
-		const ex = Object.values(room.exhibits ?? {});
+		const n = Object.keys(room.exhibits ?? {}).length;
 		const marks = [room.stairs?.up ? '▲' : '', room.stairs?.down ? '▼' : '', hasExit(room) ? '★' : ''].join('');
 		body.push(
 			tint('  ' + c.yellow('◆ ') + c.bold(pad(id, 6)) + truncate(clean(room.title), 50) + ' ' + c.brightGreen(marks))
 		);
 		body.push(
-			tint('        ' + c.gray(truncate(ex.map((e) => `${clean(e.title)} (${clean(e.year)})`).join(' · ') || '—', 70)))
+			// Exhibit details stay in the room: only how many there are.
+			tint('        ' + c.gray(n ? `${n} objet${n > 1 ? 's' : ''} exposé${n > 1 ? 's' : ''}` : '—'))
 		);
-		next.push([roomPath(id), `Salle ${id}`]);
 	}
 	if (String(floor.id) === '0') body.push('', '  ' + c.gray('Le hall : départ, classement, ascenseur.'));
+	// Rooms open only through their doors: the way in is the hall.
+	body.push('', '  ' + c.gray('On entre dans les salles par leurs portes, depuis le hall.'));
+	next.push([roomPath(ENTRY_ROOM), 'Le hall d’entrée']);
 	next.push(['/etages', 'Tous les étages']);
 	return screen(ctx, { subtitle: `étage ${floor.id}`, body, next });
 }

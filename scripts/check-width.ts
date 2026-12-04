@@ -7,7 +7,7 @@ import { makeCtx } from '../server/text/layout.ts';
 import { loadMuseum, getRoom, allFloors, type ScoreEntry } from '../server/text/data.ts';
 import { renderHome } from '../server/text/home.ts';
 import { renderFloors, renderFloor } from '../server/text/floors.ts';
-import { renderRoom } from '../server/text/room.ts';
+import { renderRoom, renderLocked } from '../server/text/room.ts';
 import { renderMap } from '../server/text/map.ts';
 import {
 	renderHelp,
@@ -52,6 +52,11 @@ for (const base of BASES) {
 			const room = getRoom(museum, id.slice(0, i), id.slice(i + 1));
 			if (!room) continue;
 			screens.push([`salle ${id} ${tag}`, renderRoom(ctx, room, { guestbook })]);
+			screens.push([`salle fermée ${id} ${tag}`, renderLocked(ctx, room)]);
+			// With the longest way in (a hidden room id and a plaque) and a key.
+			const keyed = { from: '-1:2', via: [12], key: 'ABCDEFGHIJ', guestbook };
+			for (const moves of ['', 'd'.repeat(38), 'sd'.repeat(15)])
+				screens.push([`salle clé ${id}/${moves.slice(0, 12)} ${tag}`, renderRoom(ctx, room, { ...keyed, moves })]);
 			for (const moves of ['d', 'd'.repeat(38), 'sssszzzzqqqqdddd', 'sd'.repeat(15), 'q'.repeat(500)]) {
 				screens.push([`salle ${id}/${moves.slice(0, 12)} ${tag}`, renderRoom(ctx, room, { moves, via: [6], guestbook })]);
 			}

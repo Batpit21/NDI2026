@@ -5,7 +5,8 @@ import { makeCtx } from './layout.ts';
 import { loadMuseum, getRoom, type Store } from './data.ts';
 import { renderHome, homeStream } from './home.ts';
 import { renderFloors, renderFloor } from './floors.ts';
-import { renderRoom } from './room.ts';
+import { renderRoom, renderLocked } from './room.ts';
+import { canEnter, checkKey } from './pass.ts';
 import { renderMap } from './map.ts';
 import { renderHelp, renderLeaderboard, renderShark, renderGuestbookResult, renderNotFound } from './misc.ts';
 import { MOVE_RE, parseTrail } from './maze.ts';
@@ -34,7 +35,7 @@ export async function handleTerminal({
 	method: string;
 	url: URL;
 	/** the already parsed POST body (urlencoded or JSON) */
-	form?: { pseudo?: unknown; message?: unknown };
+	form?: { pseudo?: unknown; message?: unknown; from?: unknown; key?: unknown };
 	store: Store;
 }): Promise<Response | null> {
 	const path = url.pathname.replace(/\/+$/, '') || '/';
@@ -51,7 +52,9 @@ export async function handleTerminal({
 		const guestbook = await store.getGuestbook(room.id, 20);
 		return text(renderGuestbookResult(ctx, room, { ...res, guestbook }), res.ok ? 201 : 400);
 	}
-	if (method !== 'GET' && method !== 'HEAD') return null;
+	// Rooms take their key as query fields (curl -G -d) or as a POST body (curl -d).
+	const roomMatch = path.match(/^\/etage\/(-?\d+|x)\/salle\/(\d+)(?:\/([^/]+))?$/);
+	if (method !== 'GET' && method !== 'HEAD' && !(method === 'POST' && roomMatch)) return null;
 
 	if (path === '/') {
 		if (!ctx.color || method === 'HEAD') return text(renderHome(ctx));
@@ -70,12 +73,26 @@ export async function handleTerminal({
 		const out = renderFloor(ctx, m[1]);
 		return out ? text(out) : text(renderNotFound(ctx, path), 404);
 	}
-	if ((m = path.match(/^\/etage\/(-?\d+|x)\/salle\/(\d+)(?:\/([^/]+))?$/))) {
+	if ((m = roomMatch)) {
 		const room = getRoom(museum, m[1], m[2]);
 		const moves = (m[3] ?? '').toLowerCase();
 		if (!room || (moves && !MOVE_RE.test(moves))) return text(renderNotFound(ctx, path), 404);
+		const field = (k: 'from' | 'key') => url.searchParams.get(k) ?? (typeof form[k] === 'string' ? form[k] : null);
+		const { from, via } = parseTrail(field('from'));
+		const key = field('key');
+		if (!canEnter(room.id, from, via, key)) return text(renderLocked(ctx, room), 403);
+		// In an open room a wrong key is simply ignored (you start at the entrance).
+		const valid = checkKey(room.id, from, via, key);
 		const guestbook = await store.getGuestbook(room.id, 3);
-		return text(renderRoom(ctx, room, { moves, ...parseTrail(url.searchParams.get('from')), guestbook }));
+		return text(
+			renderRoom(ctx, room, {
+				moves,
+				from: valid ? from : null,
+				via: valid ? via : [],
+				key: valid ? key : null,
+				guestbook
+			})
+		);
 	}
 	// Let static files (bundles, images…) through; everything else is a text 404.
 	if (/\.[a-z0-9]+$/i.test(path)) return null;

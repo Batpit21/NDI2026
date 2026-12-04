@@ -15,8 +15,8 @@ export { PITCH };
 /** The command list (SPEC 5.3: "accueil : nom, pitch en 3 lignes, liste des commandes"). */
 const COMMANDS: Command[] = [
 	['/etages', 'Les étages'],
-	['/etage/1/salle/2', 'Une salle'],
-	['/etage/1/salle/2/sddd', 'S’y déplacer (zqsd)'],
+	['/etage/0/salle/1', 'Entrer dans le hall'],
+	['/etage/0/salle/1/ddd', 'S’y déplacer (zqsd)'],
 	['/carte', 'Le plan'],
 	['/classement', 'Le classement'],
 	['/requin', 'Le requin-marteau']

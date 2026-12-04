@@ -40,6 +40,18 @@ export function curlFor(ctx: Ctx, cmd: string): string {
 	return `curl -sL ${/[?&]/.test(u) ? `'${u}'` : u}`;
 }
 
+/**
+ * A curl command that carries fields with -G -d (sent as a GET query string,
+ * so the URL stays short and POST rate limits do not apply).
+ */
+export function curlWithFields(ctx: Ctx, path: string, fields: Record<string, string>): string {
+	const d = Object.entries(fields)
+		.map(([k, v]) => `-d ${k}=${v}`)
+		.join(' ');
+	const u = ctx.base + path + (ctx.color ? '' : '?no_colors');
+	return `curl -sLG ${d} ${/[?&]/.test(u) ? `'${u}'` : u}`;
+}
+
 /** One command per entry. Fits on one line when possible. */
 export function commandLines(ctx: Ctx, cmds: Command[]): string[] {
 	const { c } = ctx;
