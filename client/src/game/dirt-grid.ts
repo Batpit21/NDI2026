@@ -9,6 +9,8 @@ export class DirtGrid {
         const foregroundDirt = Resources.DirtForegroundImage.toSprite();
         const backgroundDirt = Resources.DirtBackgroundImage.toSprite();
 
+            // import et parse les tiles spécifique du level voulu de museum.json
+
         this.foreground = new ex.TileMap({
             name: 'foreground',
             pos: ex.vec(0, 0),
@@ -19,6 +21,10 @@ export class DirtGrid {
         });
         this.foreground.z = 0;
 
+        "x,y": "#"
+        // dans le for : on récupère le x et y de la tile courante
+        // on la compare au dico des murs
+        // si c'est dedans, on fout la texture
         for (let tile of this.foreground.tiles) {
             tile.addGraphic(foregroundDirt);
         }
