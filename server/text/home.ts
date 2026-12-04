@@ -30,6 +30,8 @@ export function renderHome(ctx: Ctx, phase = 0): string {
 const TICK_MS = 250; // door light refresh
 const PHASE_STEP = 0.04; // how far the noise drifts per tick
 const MAX_MS = 10 * 60 * 1000; // stop eventually, so idle connections do not pile up
+const SAVE_CURSOR = '\x1b7';
+const RESTORE_CURSOR = '\x1b8';
 
 /**
  * The full home stream: intro, then the door whose light changes until the
@@ -38,7 +40,9 @@ const MAX_MS = 10 * 60 * 1000; // stop eventually, so idle connections do not pi
 export function homeStream(ctx: Ctx): ReadableStream<Uint8Array> {
 	const enc = new TextEncoder();
 	const intro = renderIntro(ctx, { invite: false });
-	const below = 1 + links(ctx).length; // blank line + links, under the door
+	// From the end of the last link back to the top of the door: the blank
+	// line and the links under it, minus the line the cursor is on.
+	const up = DOOR_HEIGHT + links(ctx).length;
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	let stopped = false;
 
@@ -56,18 +60,22 @@ export function homeStream(ctx: Ctx): ReadableStream<Uint8Array> {
 			};
 			let phase = 0;
 			const showDoor = () => {
-				send('\x1b[2J\x1b[H' + renderHome(ctx, phase));
+				// No final newline: the cursor waits right after the last URL, so
+				// Ctrl-C prints there and the prompt comes below the links.
+				send('\x1b[2J\x1b[H' + renderHome(ctx, phase).replace(/\n$/, '') + SAVE_CURSOR);
 				timer = setTimeout(glow, TICK_MS);
 			};
 			const glow = () => {
 				if (Date.now() - startedAt > MAX_MS) {
+					send('\n');
 					stopped = true;
 					controller.close();
 					return;
 				}
 				phase += PHASE_STEP;
-				// Up to the top of the door, redraw it, then back under the links.
-				send(`\x1b[${DOOR_HEIGHT + below}A\r` + renderDoor(ctx, phase).join('\n') + `\n\x1b[${below}B`);
+				// Up to the top of the door, redraw it, then back after the last URL.
+				// Saved again each time: some terminals forget the position once restored.
+				send(`\x1b[${up}A\r` + renderDoor(ctx, phase).join('\n') + RESTORE_CURSOR + SAVE_CURSOR);
 				timer = setTimeout(glow, TICK_MS);
 			};
 			playIntro();
