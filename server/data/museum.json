@@ -1,0 +1,574 @@
+{
+  "version": 1,
+  "title": "Musée des Souvenirs du Futur",
+  "countdownSeconds": 420,
+  "floors": [
+    { "id": 4, "label": "2036-2046", "hidden": false, "palette": "floor4", "music": "floor4", "rooms": ["4:1", "4:2", "4:3"] },
+    { "id": 3, "label": "2026-2036", "hidden": false, "palette": "floor3", "music": "floor3", "rooms": ["3:1", "3:2", "3:3"] },
+    { "id": 2, "label": "2016-2026", "hidden": false, "palette": "floor2", "music": "floor2", "rooms": ["2:1", "2:2", "2:3"] },
+    { "id": 1, "label": "2006-2016", "hidden": false, "palette": "floor1", "music": "floor1", "rooms": ["1:1", "1:2", "1:3"] },
+    { "id": 0, "label": "2026", "hidden": false, "palette": "floor0", "music": "floor0", "rooms": ["0:1", "0:2", "0:3"] },
+    { "id": -1, "label": "ARCHIVE", "hidden": true, "palette": "retro16", "music": "chiptune", "rooms": ["-1:1", "-1:2"] }
+  ],
+  "rooms": {
+    "0:1": {
+      "floor": 0,
+      "number": 1,
+      "title": "Hall d'entrée",
+      "theme": { "palette": "floor0", "background": "bg_0_1", "music": "floor0" },
+      "grid": [
+        "###########################",
+        "#@..........a.............#",
+        "#.........................#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#.......#.......#........1#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#....b.......^.........c..#",
+        "#.........................#",
+        "###########################"
+      ],
+      "doors": {
+        "1": { "plaque": 1, "to": "0:2", "effects": ["points:+50", "fog:10"], "rotateEvery": 45 }
+      },
+      "stairs": { "up": "1:1" },
+      "exhibits": {
+        "a": { "title": "Marto, le requin-marteau", "year": 2026, "text": "Le gardien du musée vient, lui aussi, de 2046. Son grand marteau repère les murs destructibles et son flair sent quand la réalité bugue. Si son aide échoue quelque part, c'est qu'un secret a besoin d'être protégé. Appuyez sur H pour le flair du marteau, M pour le rendre muet.", "fact": "Un requin-marteau voit presque à 360° grâce à ses yeux écartés. Marto voit aussi les fissures des murs." },
+        "b": { "title": "La plaque du hall", "year": 2026, "text": "Gravée à l'entrée, la plaque officielle annonce : « Un musée de quinze salles, ouvert à toutes et à tous. » Elle n'a jamais été corrigée. Personne, dans le personnel, ne semble savoir qui l'a gravée, ni pourquoi ce chiffre dérange tant ceux qui prennent le temps de compter.", "fact": "Demandez plutôt au terminal : son plan compte d'autres salles. La plaque, elle, n'en avoue que quinze." },
+        "c": { "title": "Le sac du voyageur temporel", "year": 2026, "text": "Vous voilà de retour de 2046, et vos souvenirs du futur s'effacent à toute vitesse. Ce sac, exposé tel qu'il a été trouvé, contient tout ce qui vous reste : une carte du musée, un billet froissé et une clé dont personne n'a jamais trouvé la serrure. Le compte à rebours, lui, a déjà commencé.", "fact": "La clé et la serrure ont été inventoriées ensemble, puis séparées, puis perdues de vue. L'une des deux est quelque part dans ce musée." }
+      },
+      "events": [
+        { "on": "enter", "type": "message", "text": "Bienvenue au Musée des Souvenirs du Futur. Montez, avant que la mémoire n'y laisse les décennies." }
+      ]
+    },
+    "0:2": {
+      "floor": 0,
+      "number": 2,
+      "title": "Le classement et le livre d'or",
+      "theme": { "palette": "floor0", "background": "bg_0_2", "music": "floor0" },
+      "grid": [
+        "###########################",
+        "#2....@.....a.............#",
+        "#.........................#",
+        "#.......#.......#.........#",
+        "#.......#.......#........3#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#........b.?%%%...........#",
+        "#..........?%%v%..........#",
+        "###########################"
+      ],
+      "doors": {
+        "2": { "plaque": 2, "to": "0:1", "effects": ["points:+10", "time:-10"], "rotateEvery": 40 },
+        "3": { "plaque": 3, "to": "0:3", "effects": ["speed:1.5:8", "points:+30"], "rotateEvery": 35 }
+      },
+      "stairs": { "down": "-1:1" },
+      "secretWalls": [[11, 8], [12, 8], [13, 8], [11, 9], [12, 9], [14, 9]],
+      "exhibits": {
+        "a": { "title": "Le classement", "year": 2026, "text": "Les meilleures mémoires du musée s'affichent ici : score, sortie la plus rapide, portes franchies. Certains pseudos portent un petit losange, sans explication. Le musée ne commente pas, les visiteurs non plus. Il y a des questions qu'on ne pose pas au service inventaire.", "fact": "Le losange n'apparaît que sur les parties qui ont vu quelque chose que la plaque du hall refuse de compter." },
+        "b": { "title": "Le livre d'or", "year": 2026, "text": "Depuis un navigateur ou depuis un terminal, chaque visiteur laisse un message dans le livre d'or de la salle : curl -d \"pseudo=...&message=...\". Ce que curl écrit, le web le lit, et réciproquement. Un seul livre, deux mondes, exactement les mêmes lignes.", "fact": "Le message le plus ancien du livre d'or mentionne un étage dont la plaque du hall ne parle pas." }
+      },
+      "events": [
+        { "on": "enter", "type": "message", "text": "Le classement affiche les mémoires les plus solides. Le requin déteste un mur de cette salle, pour une raison qu'il refuse d'expliquer." }
+      ]
+    },
+    "0:3": {
+      "floor": 0,
+      "number": 3,
+      "title": "L'ascenseur",
+      "theme": { "palette": "floor0", "background": "bg_0_3", "music": "floor0" },
+      "grid": [
+        "###########################",
+        "#@..........a.............#",
+        "#.........................#",
+        "#.......#.......#.........#",
+        "#.......#.......#..%%.....#",
+        "#4......#.......#..%%.....#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#...........b.............#",
+        "#.........................#",
+        "###########################"
+      ],
+      "doors": {
+        "4": { "plaque": 4, "to": "0:2", "effects": ["invertControls:8", "points:+40"], "rotateEvery": 45 }
+      },
+      "exhibits": {
+        "a": { "title": "L'ascenseur du musée", "year": 2026, "text": "L'ascenseur dessert les étages 0 à 4, à raison d'une décennie par étage : monter, c'est avancer dans le temps. Son afficheur numérique clignote parfois sur « -1 », un tiers de seconde, sans raison. Le service technique parle d'un défaut d'affichage. Il n'y a pas d'étage -1 dans la notice.", "fact": "Le clignotement revient toutes les quatre-vingt-dix secondes environ. Chronométrez-le : il est régulier." },
+        "b": { "title": "Le compte à rebours", "year": 2026, "text": "Votre mémoire tient 420 secondes. À zéro, tout s'efface : partie perdue. Plus le chronomètre descend, plus le musée glitche, comme une cassette qu'on rembobine trop vite. 2006, 2016, 2026 : toutes ces réussites ne vivent que le temps d'une mémoire qui se souvienne d'elles.", "fact": "Aux soixante dernières secondes, l'écran tremble : c'est le moment de courir vers la sortie, pas de finir une lecture." }
+      },
+      "events": [
+        { "on": "enter", "type": "message", "text": "L'ascenseur est en service. Ne faites pas attention à l'afficheur." }
+      ]
+    },
+    "1:1": {
+      "floor": 1,
+      "number": 1,
+      "title": "Le laboratoire des inventions",
+      "theme": { "palette": "floor1", "background": "bg_1_1", "music": "floor1" },
+      "grid": [
+        "###########################",
+        "#@..........a.............#",
+        "#.........................#",
+        "#.......#.......#.........#",
+        "#.......#.......#........6#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#........b........c.......#",
+        "#.......v...^.............#",
+        "#.........................#",
+        "###########################"
+      ],
+      "doors": {
+        "6": { "plaque": 6, "to": "1:2", "effects": ["points:+67", "time:-5"], "rotateEvery": 60 }
+      },
+      "stairs": { "up": "2:1", "down": "0:1" },
+      "exhibits": {
+        "a": { "title": "ITER, un soleil en boîte", "year": 2007, "text": "Le 24 octobre 2007, sept parties du monde créent l'ITER Organization pour construire à Saint-Paul-lès-Durance une machine destinée à prouver qu'on peut produire de l'électricité par fusion nucléaire, comme le Soleil. La plus grande coopération scientifique du monde après la Station spatiale internationale est née.", "fact": "Le tokamak d'ITER pèsera environ 23 000 tonnes : trois fois la masse de la tour Eiffel." },
+        "b": { "title": "Node.js, JavaScript côté serveur", "year": 2009, "text": "Le 27 mai 2009, Ryan Dahl présente Node.js : JavaScript s'échappe du navigateur et devient un langage de serveur, piloté par les événements, léger et rapide. En quelques années, une bonne partie du web tourne dessus, des outils de développement aux serveurs de milliers de sites.", "fact": "npm, son gestionnaire de paquets, est devenu le plus grand registre de logiciels publics du monde." },
+        "c": { "title": "Le booster qui revient tout seul", "year": 2015, "text": "Le 21 décembre 2015, un premier étage de fusée Falcon 9 atterrit debout, près de son pas de tir, après avoir mis des satellites en orbite. Jusque-là, les lanceurs se consumaient dans l'atmosphère. En se posant, celui-ci change l'économie de l'espace : ce qui se récupère se réutilise.", "fact": "Ce booster historique a ensuite trôné devant l'usine, debout, comme une statue de lui-même." }
+      },
+      "events": [
+        { "on": "enter", "type": "message", "text": "Décennie 2006-2016 : les inventeurs ont changé l'échelle du monde." }
+      ]
+    },
+    "1:2": {
+      "floor": 1,
+      "number": 2,
+      "title": "La poche connectée",
+      "theme": { "palette": "floor1", "background": "bg_1_2", "music": "floor1" },
+      "grid": [
+        "###########################",
+        "#5..........a.............#",
+        "#.........................#",
+        "#.......#.......#.........#",
+        "#.......#.......#........7#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#.......?b........c.......#",
+        "#.......%...%%............#",
+        "#@........................#",
+        "###########################"
+      ],
+      "doors": {
+        "5": { "plaque": 5, "to": "1:1", "effects": ["time:+15", "sound:echo"], "rotateEvery": 40 },
+        "7": { "plaque": 7, "to": "1:3", "effects": ["weapon:bounce", "points:+25"], "rotateEvery": 50 }
+      },
+      "exhibits": {
+        "a": { "title": "Le smartphone tactile", "year": 2007, "text": "Le 9 janvier 2007, Steve Jobs présente l'iPhone : un téléphone, un baladeur et un navigateur dans un seul bloc de verre, piloté au doigt. En une décennie, l'ordinateur de poche avale l'appareil photo, le GPS, la console et l'agenda. C'est la poche connectée : le monde tient dedans.", "fact": "Pendant la démo de 2007, il fallait suivre un « chemin d'or » d'applications dans un ordre précis, sinon l'iPhone plantait." },
+        "b": { "title": "Crazy Frog", "year": 2005, "text": "La grenouille casquée débarque dans les charts avec « Axel F », son remix du film Le Flic de Beverly Hills. Son « bing bang » envahit les sonneries de toute l'Europe. Le musée l'expose dans la décennie 2006-2016 : après tout, tout le monde l'entendait encore à cette époque. Après tout.", "fact": "« Axel F » est resté plusieurs semaines numéro 1 des ventes au Royaume-Uni, devant des artistes humains.", "anomaly": "A3" },
+        "c": { "title": "The Orange Box", "year": 2007, "text": "Le 10 octobre 2007, Valve vend trois jeux dans une seule boîte : Half-Life 2 et ses épisodes, Team Fortress 2 et un petit bonus nommé Portal. C'est ce bonus, son fusil à portails et son IA de laboratoire si aimable, qui marquera toute une génération de joueurs et de mèmes.", "fact": "« The cake is a lie » est devenue l'une des répliques les plus citées du jeu vidéo, alors même que le gâteau n'existe pas." }
+      },
+      "events": [
+        { "on": "enter", "type": "message", "text": "Tout ce que vous touchez ici tient dans votre poche. Enfin, à l'époque, presque tout." }
+      ]
+    },
+    "1:3": {
+      "floor": 1,
+      "number": 3,
+      "title": "Le son de la décennie",
+      "theme": { "palette": "floor1", "background": "bg_1_3", "music": "floor1" },
+      "grid": [
+        "###########################",
+        "#@..........a.............#",
+        "#.........................#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#.......#.......#........8#",
+        "#........b................#",
+        "#.........................#",
+        "#.......%.........%.......#",
+        "#.........................#",
+        "###########################"
+      ],
+      "doors": {
+        "8": { "plaque": 8, "to": "1:2", "effects": ["invertPoints:10", "points:+30"], "rotateEvery": 45 }
+      },
+      "exhibits": {
+        "a": { "title": "« Alors on danse »", "year": 2009, "text": "Un soir de 2009, Stromae monte sur scène dans une émission de télévision belge et chante l'ennui des fins de mois sur une basse qui fait danser l'Europe entière. « Alors on danse » propulse un jeune Bruxellois de 24 ans des fêtes de famille aux charts d'un continent, puis du monde entier.", "fact": "Le single a été numéro 1 des ventes dans une dizaine de pays, de la Belgique à la Grèce." },
+        "b": { "title": "La génération qui bâtit ce musée", "year": 2006, "text": "Toute l'équipe du musée est née dans cette décennie-là. C'est la première génération qui n'a jamais connu un monde sans smartphone, sans réseaux sociaux, sans Wi-Fi à la maison. Elle a grandi au milieu de ces réussites, avant de venir les exposer ici, pour ne pas les oublier.", "fact": "Le membre le plus jeune de l'équipe a appris à balayer un écran avant d'apprendre à écrire à la main." }
+      },
+      "events": [
+        { "on": "enter", "type": "message", "text": "La décennie s'écoute mieux qu'elle ne se lit. Mettez le son." }
+      ]
+    },
+    "2:1": {
+      "floor": 2,
+      "number": 1,
+      "title": "Le réveil de l'IA",
+      "theme": { "palette": "floor2", "background": "bg_2_1", "music": "floor2" },
+      "grid": [
+        "###########################",
+        "#@..........a.............#",
+        "#.........................#",
+        "#.......#.......#.........#",
+        "#.......#.......#........9#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#........b........c.......#",
+        "#.......v...^.............#",
+        "#.........................#",
+        "###########################"
+      ],
+      "doors": {
+        "9": { "plaque": 9, "to": "2:2", "effects": ["fog:12", "points:+35"], "rotateEvery": 40 }
+      },
+      "stairs": { "up": "3:1", "down": "1:1" },
+      "exhibits": {
+        "a": { "title": "La naissance d'Anthropic", "year": 2021, "text": "Le 26 janvier 2021, d'anciens chercheurs d'OpenAI fondent Anthropic à San Francisco pour construire des modèles de langage fiables, interprétables et sûrs. La jeune pousse devient en quelques années l'un des tout premiers laboratoires d'IA au monde, à la fois moteur de la course et voix de la prudence.", "fact": "Le nom vient du grec « anthropos », l'humain : l'humain d'abord, la machine ensuite." },
+        "b": { "title": "GPT-3.5 et l'IA grand public", "year": 2022, "text": "Le 30 novembre 2022, OpenAI met en ligne ChatGPT, propulsé par GPT-3.5. En cinq jours, un million de personnes lui parlent ; en deux mois, cent millions. L'IA quitte les laboratoires et entre dans les foyers, les devoirs, les codes sources et les débats de cantine.", "fact": "ChatGPT a atteint 100 millions d'utilisateurs en deux mois : l'adoption la plus rapide de l'histoire des applications grand public." },
+        "c": { "title": "« 95 % du code par de l'IA »", "year": 2025, "text": "Au printemps 2025, le PDG de Microsoft estime que d'ici 2030, la quasi-totalité du code des logiciels, 95 %, sera générée par des IA, les développeurs gardant la main sur l'architecture et les décisions. La phrase fait débat ; dans les mois qui suivent, les assistants de code deviennent un outil ordinaire du métier.", "fact": "Ce musée lui-même est écrit à plusieurs mains, avec des agents logiciels qui codent et rédigent." }
+      },
+      "events": [
+        { "on": "enter", "type": "message", "text": "2016-2026 : l'IA sort des laboratoires et entre dans le langage courant." }
+      ]
+    },
+    "2:2": {
+      "floor": 2,
+      "number": 2,
+      "title": "Téléphones et fusées",
+      "theme": { "palette": "floor2", "background": "bg_2_2", "music": "floor2" },
+      "grid": [
+        "###########################",
+        "#1..........a.............#",
+        "#.........................#",
+        "#.......#.......#.........#",
+        "#.......#.......#........2#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#........b........c.......#",
+        "#.......%...%%............#",
+        "#@........................#",
+        "###########################"
+      ],
+      "doors": {
+        "1": { "plaque": 10, "to": "2:1", "effects": ["speed:2:6", "time:-10"], "rotateEvery": 35 },
+        "2": { "plaque": 11, "to": "2:3", "effects": ["weapon:wide", "points:+20"], "rotateEvery": 45 }
+      },
+      "exhibits": {
+        "a": { "title": "La première puce Neuralink", "year": 2024, "text": "En janvier 2024, un patient tétraplégique reçoit le premier implant Neuralink : des fils plus fins qu'un cheveu posés dans le cortex. Quelques semaines plus tard, il joue aux échecs et aux jeux vidéo uniquement par la pensée, en direct sur les réseaux. La frontière entre le cerveau et la machine devient un câble.", "fact": "Son premier défi public avec l'implant : une partie de Civilization VI jouée par la pensée." },
+        "b": { "title": "Le téléphone pliable", "year": 2019, "text": "En février 2019, Samsung annonce le Galaxy Fold : un écran de tablette qui se plie en téléphone. La promesse d'un grand écran dans une poche met fin à des années de course à la diagonale. Les charnières de la première génération craquent, les suivantes tiennent, et le pliable devient une catégorie à part entière.", "fact": "La toute première pliable du marché est sortie un an plus tôt : la FlexPai de Royole, écran enroulé sur lui-même." },
+        "c": { "title": "Starlink", "year": 2019, "text": "En mai 2019, SpaceX lance ses 60 premiers satellites Starlink. La constellation grossit jusqu'à des milliers d'appareils et apporte une connexion rapide, même là où la fibre n'ira jamais : montagnes, îles, navires, déserts. L'Internet quitte le sol ; le ciel devient une infrastructure comme une autre.", "fact": "La constellation est devenue si brillante que les astronomes ont dû réécrire leurs techniques d'observation." }
+      },
+      "events": [
+        { "on": "enter", "type": "message", "text": "Téléphones pliables, puces neuronales, constellations : la décennie a encore changé d'échelle." }
+      ]
+    },
+    "2:3": {
+      "floor": 2,
+      "number": 3,
+      "title": "Clair-obscur",
+      "theme": { "palette": "floor2", "background": "bg_2_3", "music": "floor2" },
+      "grid": [
+        "###########################",
+        "#@..........a.............#",
+        "#.........................#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#.......#.......#........3#",
+        "#........b........c.......#",
+        "#.........................#",
+        "#.......%.........%.......#",
+        "#.........................#",
+        "###########################"
+      ],
+      "doors": {
+        "3": { "plaque": 12, "to": "2:2", "effects": ["sound:robot", "points:+30"], "rotateEvery": 40 }
+      },
+      "exhibits": {
+        "a": { "title": "« CIEL » de GIMS", "year": 2024, "text": "En octobre 2024, GIMS sort « CIEL », un titre pop aux accents afro où il ouvre, comme il le fait souvent, une porte sur son histoire. Le morceau traverse la francophonie et confirme le chenseur comme l'une des voix les plus écoutées de la langue française, de Kinshasa à la banlieue parisienne.", "fact": "GIMS, né à Kinshasa, est l'un des artistes francophones les plus streamés au monde." },
+        "b": { "title": "Clair Obscur : Expedition 33", "year": 2025, "text": "Le 24 avril 2025, un studio français de Montpellier publie un jeu de rôle au tour par tour peint à la main, sur un continent maudit où, chaque année, un nombre monte et emporte ceux qui l'atteignent. Clair Obscur : Expedition 33 séduit la presse et les joueurs du monde entier, et rafle les distinctions de fin d'année.", "fact": "Le studio qui l'a créé est parti d'une équipe très réduite de passionnés venus de gros studios de jeux." },
+        "c": { "title": "Le six-seven", "year": 2024, "text": "À la fin de l'année 2024, quelque part entre deux nuits blanches de développement, naît le six-seven : à la fois une boisson, un geste et un chiffre porte-bonheur qu'on commande d'un simple « 67 ». Sa recette est jalousement gardée par l'équipe, qui refuse toujours de dire si elle existe vraiment.", "fact": "Sa seule règle officielle : ne jamais le prononcer en entier devant un terminal. Trop de curieux." }
+      },
+      "events": [
+        { "on": "enter", "type": "message", "text": "La culture de la décennie, du ciel de GIMS au Clair Obscur." }
+      ]
+    },
+    "3:1": {
+      "floor": 3,
+      "number": 1,
+      "title": "La grande délégation",
+      "theme": { "palette": "floor3", "background": "bg_3_1", "music": "floor3" },
+      "grid": [
+        "###########################",
+        "#@..........a.............#",
+        "#.........................#",
+        "#.......#.......#.........#",
+        "#.......#.......#........1#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#........b........c.......#",
+        "#.......v...^.............#",
+        "#.........................#",
+        "###########################"
+      ],
+      "doors": {
+        "1": { "plaque": 13, "to": "3:2", "effects": ["time:+20", "points:+45"], "rotateEvery": 50 }
+      },
+      "stairs": { "up": "4:1", "down": "2:1" },
+      "exhibits": {
+        "a": { "title": "Le premier transfert de conscience", "year": 2031, "text": "En 2031, pour la première fois, l'activité d'un cortex humain est entièrement copiée sur puce. Le volontaire, un physicien en fin de vie, répond « je suis toujours là » depuis la matrice. La commission d'éthique met trois semaines à convenir d'une réponse. Ce jour-là, quelqu'un vit dans le souvenir de quelqu'un d'autre.", "fact": "Le protocole d'extinction du volontaire prévoit dix-sept signatures. La dix-septième n'a jamais servi." },
+        "b": { "title": "Neuralink pour tous, dès 8 ans", "year": 2033, "text": "En 2033, l'implant neural cesse d'être un dispositif médical : il devient une option scolaire, proposée dès 8 ans, pour apprendre « par flux » ce que les parents ont appris à la craie. Le décret s'appelle « mémoire éducative partagée ». Les syndicats d'instituteurs l'appellent autrement, et plus grossièrement.", "fact": "La première classe branchée a rendu son devoir avant la fin de la dictée de la consigne." },
+        "c": { "title": "Le dernier salarié", "year": 2034, "text": "En 2034, plus personne ne travaille officiellement : l'humanité touche un revenu universel et les robots assurent toute la production. Le dernier salarié du monde signe sa démission en direct, un mardi, à la pause. Il devient la première pièce de musée vivante à assister à son propre vernissage.", "fact": "Sa fiche de poste finale indiquait « superviseur de robots ». Les robots ont voté pour l'exposer ici." }
+      },
+      "events": [
+        { "on": "enter", "type": "message", "text": "2026-2036 : plus personne ne travaille. On ne sait pas encore si c'est une réussite." }
+      ]
+    },
+    "3:2": {
+      "floor": 3,
+      "number": 2,
+      "title": "La culture dérape",
+      "theme": { "palette": "floor3", "background": "bg_3_2", "music": "floor3" },
+      "grid": [
+        "###########################",
+        "#2..........a.............#",
+        "#.........................#",
+        "#.......#.......#.........#",
+        "#.......#.......#........3#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#........b........c.......#",
+        "#.......%...%%............#",
+        "#@........................#",
+        "###########################"
+      ],
+      "doors": {
+        "2": { "plaque": 14, "to": "3:1", "effects": ["invertControls:12", "points:+25"], "rotateEvery": 40 },
+        "3": { "plaque": 15, "to": "3:3", "effects": ["fog:15", "sound:glitch"], "rotateEvery": 45 }
+      },
+      "exhibits": {
+        "a": { "title": "Call of Duty, soixante-septième édition", "year": 2032, "text": "En 2032 sort la soixante-septième édition de la franchise, en réalité augmentée, avec des cartes au kilomètre et une campagne scénarisée par une IA dramaturge. Le studio annonce « un retour aux sources ». On y court toujours en tenant une arme, mais cette fois, on peut la lâcher pour signer un cessez-le-feu.", "fact": "Son tutoriel dure trente secondes de plus que celui de l'édition 66 : les puristes y ont vu un scandale." },
+        "b": { "title": "Le retour de Michael Jackson", "year": 2029, "text": "En 2029, la planète apprend que Michael Jackson n'était pas mort : retiré du monde depuis 2009, il travaillait dans l'anonymat le plus complet. Il sort de l'ombre avec un EP de cinq titres qui dépasse les ventes de Thriller en dix jours. Le King of Pop signe le comeback le plus invraisemblable de l'histoire.", "fact": "Le premier single a été tourné de nuit, en un seul plan-séquence, sans prévenir personne." },
+        "c": { "title": "La palme d'or de l'IA", "year": 2030, "text": "En 2030, un long métrage entièrement généré remporte la palme d'or au festival de Cannes : une histoire d'amour entre deux archivistes, écrite par une IA, réalisée par une autre. Le discours de remerciement est lu par un synthétiseur vocal, et la salle, debout, applaudit des images sans personne derrière elles.", "fact": "Le réalisateur crédité au générique est un pseudonyme : personne n'a jamais vu son visage." }
+      },
+      "events": [
+        { "on": "enter", "type": "message", "text": "Ici, la culture a continué pendant que le monde s'enrayait." }
+      ]
+    },
+    "3:3": {
+      "floor": 3,
+      "number": 3,
+      "title": "L'horloge de minuit",
+      "theme": { "palette": "floor3", "background": "bg_3_3", "music": "floor3" },
+      "grid": [
+        "###########################",
+        "#@..........a.............#",
+        "#.........................#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#.......#.......#........4#",
+        "#........b........c.......#",
+        "#.........................#",
+        "#.......%.........%.......#",
+        "#.........................#",
+        "###########################"
+      ],
+      "doors": {
+        "4": { "plaque": 16, "to": "3:2", "effects": ["points:-50", "time:+15"], "rotateEvery": 40 }
+      },
+      "exhibits": {
+        "a": { "title": "Les datacenters assoiffés", "year": 2035, "text": "En 2035, on découvre que les datacenters de la planète consomment plus d'eau que l'agriculture mondiale. Les nappes phréatiques vident les rivières une à une, les render farms deviennent les premiers clients des compagnies des eaux, et on apprend un nouveau mot : la soif numérique. L'IA, pour penser, buvait.", "fact": "Le plus grand datacenter de 2035 était refroidi par un fleuve qui a fini par disparaître avant lui." },
+        "b": { "title": "L'horloge de l'apocalypse à minuit", "year": 2036, "text": "En 2036, l'horloge de l'apocalypse, tenue depuis 1947 par les scientifiques du Bulletin of the Atomic Scientists, atteint officiellement minuit. La métaphore n'a plus de minutes à retirer : il n'existe plus de « reste ». Les journalistes demandent ce que l'horloge affichera l'année suivante. Réponse : la même chose.", "fact": "L'horloge est née en 1947 à sept minutes de minuit. Il lui a fallu 89 ans pour perdre toutes ses minutes." },
+        "c": { "title": "Les arbres de Minecraft", "year": 2036, "text": "En 2036, le dernier arbre d'alignement est abattu, malade. Les enfants découvrent la forêt dans Minecraft, où replanter une pousse suffit. Le mot « feuillage » glisse du dictionnaire des choses vers celui des souvenirs, et les balades virtuelles deviennent une discipline scolaire, notée sur la lenteur.", "fact": "Dans Minecraft, couper un arbre prend dix secondes. Le dernier vrai arbre a demandé trois permis et deux ans." }
+      },
+      "events": [
+        { "on": "enter", "type": "message", "text": "Minuit moins rien. L'horloge n'a plus de minutes à perdre." }
+      ]
+    },
+    "4:1": {
+      "floor": 4,
+      "number": 1,
+      "title": "L'effondrement",
+      "theme": { "palette": "floor4", "background": "bg_4_1", "music": "floor4" },
+      "grid": [
+        "###########################",
+        "#@..........a.............#",
+        "#.........................#",
+        "#.......#.......#.........#",
+        "#.......#.......#........1#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#........b........c.......#",
+        "#.......v.................#",
+        "#.........................#",
+        "###########################"
+      ],
+      "doors": {
+        "1": { "plaque": 17, "to": "4:2", "effects": ["teleport", "points:+40"], "rotateEvery": 45 }
+      },
+      "stairs": { "down": "3:1" },
+      "exhibits": {
+        "a": { "title": "La prise de l'Élysée", "year": 2036, "text": "Le 17 octobre 2036, une foule emmenée par un cosplayer de Spider-Man franchit les grilles de l'Élysée. La garde ne tire pas : trop de téléphones, trop de rires. Le gouvernement est officiellement déchu de ses fonctions par acclamation, devant les caméras du monde entier. Le costume est entré au musée le soir même.", "fact": "La grille de l'Élysée est restée ouverte. Le personnel vient la voir, comme on revisite un anniversaire." },
+        "b": { "title": "La Commune de Montpellier", "year": 2038, "text": "Le 12 avril 2038, la Commune de Montpellier est officiellement déclarée. Ville universitaire devenue laboratoire, Montpellier se dote d'un conseil par quartier, d'une monnaie locale et d'un tracteur partagé par rue. Le maire en exercice signe la charte avec le tampon de son prédécesseur, qui applaudit à côté.", "fact": "Le premier décret de la Commune a rendu l'eau gratuite. Le deuxième a déplacé le marché au bord du Lez." },
+        "c": { "title": "L'effondrement du capitalisme", "year": 2042, "text": "Le 1er mai 2042, le capitalisme s'effondre officiellement. Les bourses ferment un lundi et n'ouvrent pas le mardi. Ce n'est pas une révolution qui l'emporte : c'est l'économie du partage qui, pendant que personne ne regardait, est devenue la seule qui fonctionne encore. On célèbre l'anniversaire sans rien acheter.", "fact": "La dernière action cotée a été vendue contre un billet de musée. Elle est encadrée dans cette salle." }
+      },
+      "events": [
+        { "on": "enter", "type": "message", "text": "2036-2046 : la fin d'un système, le début d'autre chose." }
+      ]
+    },
+    "4:2": {
+      "floor": 4,
+      "number": 2,
+      "title": "Rebâtir sobre",
+      "theme": { "palette": "floor4", "background": "bg_4_2", "music": "floor4" },
+      "grid": [
+        "###########################",
+        "#2..........a.............#",
+        "#.........................#",
+        "#.......#.......#.........#",
+        "#.......#.......#........3#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#........b........c.......#",
+        "#.......%...%%............#",
+        "#@........................#",
+        "###########################"
+      ],
+      "doors": {
+        "2": { "plaque": 18, "to": "4:1", "effects": ["speed:1.5:10", "points:+30"], "rotateEvery": 40 },
+        "3": { "plaque": 19, "to": "4:3", "effects": ["weapon:bounce", "time:+10"], "rotateEvery": 45 }
+      },
+      "exhibits": {
+        "a": { "title": "La faillite des géants", "year": 2036, "text": "Entre 2036 et 2037, les grandes entreprises de la tech tombent comme des dominos : nuages, réseaux, fabriques de likes. Leur code survit, leurs marques passent au musée. Les datacenters assoiffés de la décennie précédente deviennent des lacs artificiels qu'on visite en famille, en barque, le dimanche.", "fact": "Leurs serveurs, reconvertis en serres aquaponiques, nourrissent aujourd'hui les villes qui les ont vus naître." },
+        "b": { "title": "Les mini-ordinateurs frugaux", "year": 2045, "text": "En 2045, après les grandes pannes, l'informatique change d'échelle : des mini-ordinateurs frugaux, hors ligne, réparables, tournent des semaines sur une seule charge. On éteint tout ce qui ne sert pas, on répare ce qui casse, on partage ce qui marche. Le cloud a fermé ; le garage a rouvert.", "fact": "Le modèle le plus vendu tient dans une poche de veste et démarre en deux secondes, si on pense à l'allumer." },
+        "c": { "title": "100 % d'énergies renouvelables", "year": 2046, "text": "En 2046, la dernière centrale fossile d'Europe ferme : 100 % de l'électricité est générée par des énergies renouvelables, soleil, vent, marées, géothermie, et quelques planchers de danse à piezzoélectricité. Le réseau tient, piloté par des IA sobres, et la nuit, on voit enfin les étoiles depuis les villes.", "fact": "La dernière tonne de charbon brûlée en France a été scellée dans un bloc de verre, exposé dans cette salle." }
+      },
+      "events": [
+        { "on": "enter", "type": "message", "text": "On a tout perdu, alors on a appris la sobriété." }
+      ]
+    },
+    "4:3": {
+      "floor": 4,
+      "number": 3,
+      "title": "Retour vers 2046",
+      "theme": { "palette": "floor4", "background": "bg_4_3", "music": "floor4" },
+      "grid": [
+        "###########################",
+        "#@..........a.............#",
+        "#.........................#",
+        "#.......#.......#.........#",
+        "#.......#.......#........4#",
+        "#.......#.......#.........#",
+        "#........b........c.......#",
+        "#............X............#",
+        "#.......%.........%.......#",
+        "#.........................#",
+        "###########################"
+      ],
+      "doors": {
+        "4": { "plaque": 20, "to": "4:2", "effects": ["points:+50", "fog:8"], "rotateEvery": 40 }
+      },
+      "exhibits": {
+        "a": { "title": "Les jeux vidéo de tech recyclée", "year": 2045, "text": "En 2045, plus aucune console neuve ne sort : les jeux sont faits de cartes mères ressuscitées, de câbles récupérés et de composants soudés à la main. Les démos se repartagent sur disquette, comme au bon vieux temps de l'étage d'en bas, dont on ne parle jamais. Le plus beau jeu de l'année tourne sur une machine de 2012.", "fact": "Le grand jeu de 2045 tient sur 1,4 Mo : une disquette de 1995, et il reste de la place pour la sauvegarde." },
+        "b": { "title": "Le dernier Fast and Furious", "year": 2039, "text": "Le 4 décembre 2039 sort le tout dernier Fast and Furious, tourné entièrement à vélo : plus une seule voiture, par pénurie de pétrole et par conviction. Les cascades à deux roues marquent l'histoire du cinéma d'action, et la course finale se joue dans les rues d'une ville sans essence.", "fact": "Le cascadeur principal a voulu boucler la scène finale en une seule prise. Il en a fallu quatre-vingt-quatre." },
+        "c": { "title": "Le retour de la poésie", "year": 2040, "text": "En 2040, un sondage mondial désigne la poésie comme l'art le plus apprécié de la planète, devant le cinéma, les séries et les courses de drones. Les bibliothèques débordent, les slams remplissent des stades, et les radios du matin récitent du Verlaine entre deux bulletins météo. Les mots reviennent, et eux, ne buguent pas.", "fact": "Les recueils de 2040 se vendaient comme des billets de concert : ils partaient en quelques minutes." }
+      },
+      "events": [
+        { "on": "enter", "type": "message", "text": "La sortie est là. Votre 2046 vous attend, tant qu'il vous reste du temps." }
+      ]
+    },
+    "-1:1": {
+      "floor": -1,
+      "number": 1,
+      "title": "L'archive corrompue",
+      "theme": { "palette": "retro16", "background": "bg_-1_1", "music": "chiptune" },
+      "grid": [
+        "###########################",
+        "#@..........a.............#",
+        "#.........................#",
+        "#.......#.......#.........#",
+        "#.......#.......#........6#",
+        "#.......#.......#.........#",
+        "#.......#.......#.........#",
+        "#........b................#",
+        "#............^............#",
+        "#.......%.........%.......#",
+        "###########################"
+      ],
+      "doors": {
+        "6": { "plaque": 22, "to": "-1:2", "effects": ["points:+10", "sound:modem"], "rotateEvery": 60 }
+      },
+      "stairs": { "up": "0:2" },
+      "exhibits": {
+        "a": { "title": "Linux", "year": 1991, "text": "Le 25 août 1991, un étudiant finlandais de 21 ans annonce sur un forum qu'il développe un système d'exploitation gratuit, « juste un hobby, pas quelque chose de grand ni de professionnel ». Ce hobby tourne aujourd'hui sur la majorité des serveurs du monde, dans chaque téléphone Android et dans des milliards d'objets connectés.", "fact": "Son créateur, Linus Torvalds, a aussi écrit Git, l'outil avec lequel ce musée est versionné." },
+        "b": { "title": "Le World Wide Web", "year": 1991, "text": "En 1991, le premier site web part du CERN : une page qui explique... le Web, justement. Tim Berners-Lee en avait posé l'idée en 1989 pour que les physiciens du monde échangent leurs articles sans s'envoyer de papier. Le navigateur s'appelait WorldWideWeb, tout simplement, et la première adresse était info.cern.ch.", "fact": "Cette toute première adresse web du monde répond encore aujourd'hui." }
+      },
+      "events": [
+        { "on": "enter", "type": "message", "text": "ERREUR 1991 : CETTE ARCHIVE NE DEVRAIT PAS ÊTRE ACCESSIBLE. Elle l'est." }
+      ]
+    },
+    "-1:2": {
+      "floor": -1,
+      "number": 2,
+      "title": "La salle des vieux supports",
+      "theme": { "palette": "retro16", "background": "bg_-1_2", "music": "chiptune" },
+      "grid": [
+        "###########################",
+        "#@..........a.............#",
+        "#.........................#",
+        "#.......#.......#.........#",
+        "#.......#.......#........7#",
+        "#.......#.......#.........#",
+        "#........b........c.......#",
+        "#.......%.........%.......#",
+        "#.........................#",
+        "#.........................#",
+        "###########################"
+      ],
+      "doors": {
+        "7": { "plaque": 23, "to": "-1:1", "effects": ["invertPoints:8", "time:+10"], "rotateEvery": 50 }
+      },
+      "exhibits": {
+        "a": { "title": "Le premier SMS", "year": 1992, "text": "Le 3 décembre 1992, l'ingénieur Neil Papworth envoie depuis un ordinateur le premier message texte de l'histoire, vers le téléphone d'un collègue : « Merry Christmas ». Quinze caractères, en capitales, sur écran monochrome. Les trente années suivantes en écriront des milliards chaque jour, jusqu'à la naissance du livre d'or.", "fact": "Le téléphone qui l'a reçu appartenait à un directeur de Vodafone, qui fêtait Noël en société ce soir-là." },
+        "b": { "title": "La disquette", "year": 1971, "text": "En 1971, IBM introduit la disquette de 8 pouces : 80 kilooctets de données souples dans une pochette plastique. Elle descend à 5,25 pouces, puis à 3,5 pouces, sauvegarde les devoirs, les thèses et les jeux d'une planète entière, puis disparaît. Son bruit d'insertion reste le son du geste « enregistrer ».", "fact": "L'icône « enregistrer » des logiciels est encore aujourd'hui une disquette que des générations entières n'ont jamais vue." },
+        "c": { "title": "Le modem 56k", "year": 1997, "text": "En 1997, le modem 56k porte la connexion à 56 kilobits par seconde. Sa poignée de main numérique, sifflante et crépitante, devient la musique de fond de toute une génération : trois minutes pour une image, un quart d'heure pour une chanson, et la ligne téléphonique occupée jusqu'au dîner. C'était le prix du monde.", "fact": "Ce son de connexion est devenu une sonnerie culte, téléchargée en masse... en haut débit." }
+      },
+      "events": [
+        { "on": "enter", "type": "message", "text": "Les vieux supports dorment ici. Ne les réveillez pas trop fort." }
+      ]
+    },
+    "x:67": {
+      "floor": "x",
+      "number": 67,
+      "title": "Tasty Crousty",
+      "theme": { "palette": "retro16", "background": "bg_x_67", "music": "chiptune" },
+      "grid": [
+        "###########################",
+        "#@..........a.............#",
+        "#.........................#",
+        "#........b................#",
+        "#........................5#",
+        "#.........................#",
+        "#.......%...%.............#",
+        "#.........................#",
+        "#.........................#",
+        "#.........................#",
+        "###########################"
+      ],
+      "doors": {
+        "5": { "plaque": 21, "to": "1:3", "effects": ["points:+67", "time:+67"], "rotateEvery": 9999 }
+      },
+      "exhibits": {
+        "a": { "title": "Tasty Crousty, patrimoine gastronomique mondial", "year": 2041, "text": "En 2041, le Tasty Crousty est inscrit au patrimoine gastronomique mondial de l'humanité. Ce croustillant de légumes oubliés, né dans la Cuisine des Six-Sept, se déguste tiède, au manche d'argent, entre deux tours de code. Sa recette n'est pas écrite : elle se transmet oralement, de développeur en développeur.", "fact": "Il se commande d'un simple « 67 ». Ici comme partout, ce chiffre ouvre toutes les portes." },
+        "b": { "title": "La plaque 67", "year": 2026, "text": "Ce musée compte 17 salles officielles. Celle-ci porte le numéro 67. Le service inventaire a été prévenu ; il a répondu : « la demande est notée. » Vous êtes dans une salle qui n'aurait pas dû exister, la récompense de la séquence de portes 6 puis 7. Le musée vous remercie de ne pas la décompter officiellement.", "fact": "C'est la seule salle du musée qui ne figure sur aucun plan, ni web, ni terminal. Uniquement sur celui-ci." }
+      },
+      "events": [
+        { "on": "enter", "type": "message", "text": "Tasty Crousty. 67. Vous l'avez trouvé." }
+      ]
+    }
+  },
+  "sequences": [
+    { "plaques": [6, 7], "to": "x:67" }
+  ]
+}
