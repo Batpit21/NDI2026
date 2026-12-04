@@ -19,7 +19,7 @@ export class DirtGrid {
         //Les variables de symbole
         const symboleMur = "#";
         const symboleEvent = /[a-z]/;
-        const symboleCle = /[1-9]/;
+        const symboleCle = /^[1-9]$/;
         // import et parse les tiles spécifique du level voulu de museum.json
 
         this.foreground = new ex.TileMap({
@@ -42,16 +42,17 @@ export class DirtGrid {
             if(key in dico){
                 tile.data.set("symbol", key);
                 tile.data.set("isEvent", false);
-                if(symboleEvent.test(key)) {
+                if(symboleEvent.test(dico[key])) {
                     sprite = eventSprite;
                     tile.data.set("isEvent", true);
                 }
-                else if(symboleCle.test(key))
+                else if(symboleCle.test(dico[key])){
                     sprite = keySprite;
-                else if(dico[key] === symboleMur)
+                }
+                else if(dico[key] === symboleMur){
                     sprite = wallSprite;
+                }
                 tile.addGraphic(sprite);
-
             }
         }
 
