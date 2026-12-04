@@ -4,6 +4,7 @@ import type { Paint, Palette, Style } from './ansi.ts';
 import type { Room } from './data.ts';
 import type { Ctx } from './layout.ts';
 import type { Pos } from './maze.ts';
+import { isDoor, isExhibit } from './legend.ts';
 
 const WALL_COLOR: Record<string, Style> = {
 	hall: 'white',
@@ -50,8 +51,8 @@ function tile(c: Palette, wall: Paint, ch: string, walked: boolean): string {
 		case 'X':
 			return c.bold(c.brightYellow('★ '));
 		default:
-			if (/^[1-9]$/.test(ch)) return c.bold(c.brightCyan(ch + ' '));
-			if (/^[a-f]$/.test(ch)) return c.yellow('◆ ');
+			if (isDoor(ch)) return c.bold(c.brightCyan(ch + ' '));
+			if (isExhibit(ch)) return c.yellow('◆ ');
 			return '  ';
 	}
 }

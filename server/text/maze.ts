@@ -7,6 +7,9 @@
 //                  (secret sequences, e.g. 6 then 7).
 // The browser does not use this (the game keeps its own progress).
 import type { Room, Sequence } from './data.ts';
+import { isDoor, isExhibit, isWall, STAIRS_UP, STAIRS_DOWN, EXIT, SPAWN } from './legend.ts';
+
+export { isDoor, isWall };
 
 export const MAX_MOVES = 400;
 export const MOVE_RE = /^[zqsd]+$/;
@@ -25,19 +28,16 @@ export interface Exit {
 const DIRS = { z: [0, -1], q: [-1, 0], s: [0, 1], d: [1, 0] } as const;
 type Move = keyof typeof DIRS;
 
-export const isWall = (ch: string | undefined): boolean =>
-	ch === '#' || ch === '%' || ch === undefined || ch === ' ';
-export const isDoor = (ch: string | undefined): boolean => !!ch && /^[1-9]$/.test(ch);
 
 /** Where a cell leads, if anywhere. */
 export function exitOf(room: Room, ch: string | undefined): Exit | null {
-	if (ch && isDoor(ch)) {
+	if (isDoor(ch)) {
 		const door = room.doors?.[ch];
 		return { kind: 'door', to: door?.to ?? null, plaque: door?.plaque ?? Number(ch) };
 	}
-	if (ch === '^') return { kind: 'up', to: room.stairs?.up ?? null };
-	if (ch === 'v') return { kind: 'down', to: room.stairs?.down ?? null };
-	if (ch === 'X') return { kind: 'exit', to: null };
+	if (ch === STAIRS_UP) return { kind: 'up', to: room.stairs?.up ?? null };
+	if (ch === STAIRS_DOWN) return { kind: 'down', to: room.stairs?.down ?? null };
+	if (ch === EXIT) return { kind: 'exit', to: null };
 	return null;
 }
 
@@ -57,7 +57,7 @@ export function spawnOf(room: Room, from?: string | null): Pos {
 		if (back) return back;
 	}
 	return (
-		findCell(grid, (ch) => ch === '@') ?? findCell(grid, (ch) => ch === '.') ?? { x: 1, y: 1 }
+		findCell(grid, (ch) => ch === SPAWN) ?? findCell(grid, (ch) => ch === '.') ?? { x: 1, y: 1 }
 	);
 }
 
@@ -119,7 +119,7 @@ export function replay(
 	}
 
 	const cell = at(pos.x, pos.y);
-	const exhibitKey = cell && /^[a-f]$/.test(cell) ? cell : null;
+	const exhibitKey = isExhibit(cell) ? cell : null;
 	return {
 		start,
 		pos,

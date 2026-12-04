@@ -4,6 +4,7 @@ import { html, raw, page, type Raw } from './html.ts';
 import { floorsPage, floorPage, roomPage, mapPage, leaderboardPage, sharkPage } from './load.ts';
 import { formatTime } from '../text/misc.ts';
 import type { Pos } from '../text/maze.ts';
+import { isDoor, isExhibit, isWall, STAIRS_UP, STAIRS_DOWN, EXIT } from '../text/legend.ts';
 
 export function renderFloorsPage(origin: string): string {
 	const d = floorsPage();
@@ -48,12 +49,12 @@ function gridHtml(grid: string[], spawn: Pos, palette: string): Raw {
 	const cols = Math.max(...grid.map((r) => [...r].length));
 	const tile = (ch: string, x: number, y: number): Raw => {
 		if (spawn.x === x && spawn.y === y) return html`<span class="tile player" title="entrée">@</span>`;
-		if (ch === '#' || ch === '%') return html`<span class="tile wall"></span>`;
-		if (ch === '^') return html`<span class="tile stairs" title="escalier montant">▲</span>`;
-		if (ch === 'v') return html`<span class="tile stairs" title="escalier descendant">▼</span>`;
-		if (ch === 'X') return html`<span class="tile exit" title="sortie">★</span>`;
-		if (/^[1-9]$/.test(ch)) return html`<span class="tile door" title="porte ${ch}">${ch}</span>`;
-		if (/^[a-f]$/.test(ch)) return html`<span class="tile exhibit" title="objet exposé">◆</span>`;
+		if (isWall(ch)) return html`<span class="tile wall"></span>`;
+		if (ch === STAIRS_UP) return html`<span class="tile stairs" title="escalier montant">▲</span>`;
+		if (ch === STAIRS_DOWN) return html`<span class="tile stairs" title="escalier descendant">▼</span>`;
+		if (ch === EXIT) return html`<span class="tile exit" title="sortie">★</span>`;
+		if (isDoor(ch)) return html`<span class="tile door" title="porte ${ch}">${ch}</span>`;
+		if (isExhibit(ch)) return html`<span class="tile exhibit" title="objet exposé">◆</span>`;
 		return html`<span class="tile"></span>`;
 	};
 	return html`<div class="grid p-${palette}" style="--cols: ${cols}" role="img" aria-label="Plan de la salle">${grid.map(
